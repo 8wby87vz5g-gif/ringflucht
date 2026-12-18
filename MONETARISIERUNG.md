@@ -14,7 +14,7 @@ Stand: Dezember 2026. Kurz und einfach.
 
 ### 1. Impressum (erledigt)
 
-`impressum.html` und `datenschutz.html` enthalten jetzt die Daten von MURAY AI Agency / Murat Lüdecke. Prüfe bitte, ob Telefonnummer und Anschrift öffentlich sichtbar sein sollen. Du kannst die Nummer auch entfernen, wenn du sie nicht angeben willst.
+`impressum.html` und `datenschutz.html` enthalten jetzt die Daten von MURAY AI Agency / Murat Lüdecke. Die Telefonnummer steht nicht im Impressum.
 
 ### 2. AdSense-Konto und H5 Games Ads beantragen
 
