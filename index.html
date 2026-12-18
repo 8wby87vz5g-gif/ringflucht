@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<meta name="description" content="RINGFLUCHT – Ein Tippen, zwei Seiten. Überlebe die Ringe so lange wie möglich.">
+<title>RINGFLUCHT</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #04060d; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #eef2ff; user-select: none; -webkit-user-select: none; }
+  #c { position: fixed; inset: 0; display: block; touch-action: none; }
+  .hidden { display: none !important; }
+
+  #hud { position: fixed; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 14px 0; pointer-events: none; z-index: 5; }
+  .hudRow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  #hudMode { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; opacity: .65; font-weight: 700; }
+  #hudTime { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 18px rgba(120,160,255,.6); }
+  #hudBest { text-align: center; margin-top: 4px; font-size: .85rem; opacity: .7; font-variant-numeric: tabular-nums; }
+  .iconBtn { justify-self: end; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font-size: 1.1rem; cursor: pointer; }
+
+  .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+    text-align: center; background: radial-gradient(circle at 50% 45%, rgba(12,18,44,.62), rgba(4,6,13,.88));
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+  .logo { font-size: clamp(2.6rem, 11vw, 4.6rem); font-weight: 900; letter-spacing: .04em; line-height: .95; }
+  .logo span { background: linear-gradient(90deg, #ff3d81, #ffd23f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { margin: 0; font-size: 1rem; opacity: .82; max-width: 30ch; }
+  .btn { width: min(320px, 84vw); min-height: 56px; border-radius: 18px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08);
+    color: #fff; font: inherit; font-size: 1.12rem; font-weight: 800; cursor: pointer; padding: 12px 18px; transition: transform .08s ease, background .15s ease; touch-action: manipulation; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: linear-gradient(135deg, #ff3d81, #ff8a3d); border-color: transparent; box-shadow: 0 10px 30px rgba(255,61,129,.35); }
+  .btn.ghost { background: transparent; border-color: transparent; opacity: .75; min-height: 46px; font-weight: 700; }
+  .banner { max-width: 320px; padding: 9px 16px; border-radius: 14px; background: rgba(255,210,63,.14); border: 1px solid rgba(255,210,63,.45); color: #ffe9a8; font-weight: 700; font-size: .95rem; }
+  .banner.hot { background: rgba(255,61,129,.16); border-color: rgba(255,61,129,.55); color: #ffd0e0; }
+  .bigTime { font-size: clamp(4rem, 20vw, 7rem); font-weight: 900; line-height: .9; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, #9db7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bigTime small { font-size: .35em; margin-left: .15em; font-weight: 800; }
+  .stats { font-size: .9rem; opacity: .8; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .hint { font-size: .85rem; opacity: .62; line-height: 1.6; margin: 6px 0 0; }
+
+  #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
+    opacity: 0; transition: opacity .2s, transform .2s; z-index: 30; max-width: 88vw; text-align: center; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hudRow">
+    <div id="hudMode">Freies Spiel</div>
+    <div id="hudTime">0,0</div>
+    <button id="mute" class="iconBtn" aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div id="hudBest">Bestzeit 0,0 s</div>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="logo">RING<span>FLUCHT</span></div>
+  <p class="tag">Ein Tippen. Zwei Seiten. Kein Ende.</p>
+  <div id="challenge" class="banner hidden"></div>
+  <button id="btnDaily" class="btn primary">▶ Tageslauf</button>
+  <button id="btnFree" class="btn">Freies Spiel</button>
+  <div id="stats" class="stats"></div>
+  <p class="hint">Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.</p>
+</div>
+
+<div id="over" class="overlay hidden">
+  <div id="overMode" class="tag">Freies Spiel</div>
+  <div class="bigTime"><span id="overTime">0,0</span><small>s</small></div>
+  <div id="overBest" class="banner hidden"></div>
+  <div id="overFriend" class="banner hidden"></div>
+  <div id="overStats" class="stats"></div>
+  <button id="btnAgain" class="btn primary">Nochmal</button>
+  <button id="btnShare" class="btn">Teilen</button>
+  <button id="btnMenu" class="btn ghost">Menü</button>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="logo">PAUSE</div>
+  <button id="btnResume" class="btn primary">Weiter</button>
+  <button id="btnQuit" class="btn ghost">Zum Menü</button>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), ctx = cv.getContext('2d');
+  const menu = $('menu'), over = $('over'), pauseEl = $('pause'), hud = $('hud'), toastEl = $('toast');
+  const hudMode = $('hudMode'), hudTime = $('hudTime'), hudBest = $('hudBest');
+  const overMode = $('overMode'), overTime = $('overTime'), overBest = $('overBest'), overFriend = $('overFriend'), overStats = $('overStats');
+  const statsEl = $('stats'), challengeEl = $('challenge');
+
+  // ---------- Helpers ----------
+  const store = {
+    get(k) { try { return localStorage.getItem('ringflucht.v1.' + k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem('ringflucht.v1.' + k, String(v)); } catch (_) {} }
+  };
+  const num = k => { const n = parseFloat(store.get(k)); return Number.isFinite(n) ? n : 0; };
+  const str = k => store.get(k) || '';
+  const fmt = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+  const round1 = v => Math.round(v * 10) / 10;
+  const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+  const mod = (a, m) => ((a % m) + m) % m;
+  const dateStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const yesterStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dateStr(d); };
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  let toastTimer = 0;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+  }
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- Sound ----------
+  let ac = null, muted = str('mute') === '1';
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (_) {} }
+    return ac;
+  }
+  function tone(freq, dur, type = 'sine', vol = 0.15, slideTo) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    try {
+      const t0 = a.currentTime, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (_) {}
+  }
+  const muteBtn = $('mute');
+  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; }
+  muteBtn.addEventListener('click', () => { muted = !muted; store.set('mute', muted ? '1' : '0'); renderMute(); if (!muted) { audio(); tone(600, .08, 'triangle', .12); } });
+
+  // ---------- Canvas ----------
+  let W = 0, H = 0, cx = 0, cy = 0, R = 0, dpr = 1, bgFill = null, glowFill = null;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = W / 2; cy = H / 2; R = Math.min(W, H) * 0.37;
+    bgFill = ctx.createLinearGradient(0, 0, 0, H);
+    bgFill.addColorStop(0, '#0a0f22'); bgFill.addColorStop(1, '#04060d');
+    glowFill = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7);
+    glowFill.addColorStop(0, 'rgba(60,90,200,0.30)'); glowFill.addColorStop(0.35, 'rgba(40,60,140,0.10)'); glowFill.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Game constants ----------
+  const PR = 0.70;          // player orbit (fraction of R)
+  const PTOL = 0.05;        // radial tolerance
+  const PHALF = 0.085;      // player half width in radians
+  const PSPEED = 4.2;       // player turn speed rad/s
+  const WC = [
+    { fill: '#ff2e7e', edge: '#ff9cc4' },
+    { fill: '#18c8e8', edge: '#a5f0ff' },
+    { fill: '#ffc21a', edge: '#ffe89a' }
+  ];
+
+  // ---------- State ----------
+  let state = 'menu';       // menu | play | over | paused
+  let mode = 'free';        // free | daily
+  let t = 0, pAng = -Math.PI / 2, rnd = Math.random;
+  let walls = [], wallCount = 0, prevGc = -Math.PI / 2, spawnT = 0.8;
+  let shake = 0, flash = 0, nearT = 0, overT = 0, overShown = false;
+  let trail = [], clock = 0, last = 0;
+  let friendScore = null;
+  const ptrs = new Map();
+  const keys = { left: false, right: false };
+  const px = () => cx + Math.cos(pAng) * PR * R;
+  const py = () => cy + Math.sin(pAng) * PR * R;
+  const show = (el, on) => el.classList.toggle('hidden', !on);
+
+  try {
+    const p = new URLSearchParams(location.search).get('s');
+    if (p != null) { const n = parseFloat(p); if (Number.isFinite(n) && n > 0 && n < 10000) friendScore = round1(n); }
+  } catch (_) {}
+
+  // ---------- Particles (fixed pool) ----------
+  const P_MAX = 220, parts = [];
+  for (let i = 0; i < P_MAX; i++) parts.push({ alive: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 2, col: '#fff' });
+  function burst(x, y, n, cols, power) {
+    let spawned = 0;
+    for (let i = 0; i < P_MAX && spawned < n; i++) {
+      const p = parts[i]; if (p.alive) continue;
+      const a = Math.random() * Math.PI * 2, sp = power * (0.2 + Math.random() * 0.9);
+      p.alive = true; p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+      p.max = p.life = 0.4 + Math.random() * 0.55; p.size = 2 + Math.random() * 4;
+      p.col = cols[(Math.random() * cols.length) | 0]; spawned++;
+    }
+  }
+
+  // ---------- Stats UI ----------
+  function todayBest() { return store.get('dailyDate') === dateStr() ? num('dailyBest') : 0; }
+  function renderStats() {
+    const best = num('best'), dBest = todayBest(), streak = num('streak');
+    statsEl.innerHTML = 'Bestzeit: <b>' + fmt(best) + ' s</b><br>Tagesbestzeit: <b>' + fmt(dBest) + ' s</b>' +
+      (streak > 0 ? ' · Serie: <b>' + streak + (streak === 1 ? ' Tag' : ' Tage') + '</b>' : '');
+  }
+  function renderChallenge() {
+    if (friendScore != null) { challengeEl.textContent = 'Freund schaffte ' + fmt(friendScore) + ' s. Schlag das!'; challengeEl.classList.remove('hidden'); }
+    else challengeEl.classList.add('hidden');
+  }
+  function renderHudBest() { hudBest.textContent = 'Bestzeit ' + fmt(num('best')) + ' s'; }
+
+  // ---------- Flow ----------
+  function start(m) {
+    audio();
+    mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
+    walls.length = 0; wallCount = 0; prevGc = -Math.PI / 2; spawnT = 0.8;
+    ptrs.clear(); keys.left = false; keys.right = false;
+    shake = 0; flash = 0; nearT = 0; trail.length = 0; overShown = false;
+    rnd = (m === 'daily') ? mulberry32(hash('ringflucht|' + dateStr())) : Math.random;
+    show(menu, false); show(over, false); show(pauseEl, false);
+    hud.classList.remove('hidden');
+    hudMode.textContent = m === 'daily' ? 'Tageslauf' : 'Freies Spiel';
+    hudTime.textContent = '0,0';
+    renderHudBest();
+    try { if (location.search) history.replaceState(null, '', location.pathname); } catch (_) {}
+    tone(392, .09, 'triangle', .15); setTimeout(() => tone(587, .12, 'triangle', .15), 90);
+  }
+  function toMenu() {
+    state = 'menu'; walls.length = 0; trail.length = 0; ptrs.clear(); keys.left = false; keys.right = false;
+    show(over, false); show(pauseEl, false); show(menu, true); hud.classList.add('hidden');
+    renderStats(); renderChallenge();
+  }
+  function die() {
+    state = 'over'; overT = 0.55; overShown = false;
+    shake = reduceMotion ? 0.25 : 1; flash = reduceMotion ? 0.25 : 1;
+    burst(px(), py(), 64, ['#ffffff', '#ffd23f', '#ff3d81', '#22d3ee'], 340);
+    tone(260, .5, 'sawtooth', .22, 60);
+
+    const prevBest = num('best');
+    const newBest = t > prevBest + 0.04;
+    if (newBest) store.set('best', round1(t));
+
+    let newDaily = false;
+    if (mode === 'daily') {
+      const today = dateStr();
+      let dBest = todayBest();
+      if (t > dBest + 0.04) { dBest = round1(t); store.set('dailyBest', dBest); store.set('dailyDate', today); newDaily = true; }
+      const lastD = str('lastDaily');
+      if (lastD !== today) { const st = (lastD === yesterStr()) ? num('streak') + 1 : 1; store.set('streak', st); store.set('lastDaily', today); }
+    }
+
+    overMode.textContent = mode === 'daily' ? 'Tageslauf ' + dateStr() : 'Freies Spiel';
+    overTime.textContent = fmt(t);
+
+    if (newBest || newDaily) {
+      overBest.textContent = newBest ? 'Neue Bestzeit!' : 'Neue Tagesbestzeit!';
+      overBest.classList.add('hot'); overBest.classList.remove('hidden');
+    } else {
+      overBest.textContent = 'Bestzeit: ' + fmt(num('best')) + ' s';
+      overBest.classList.remove('hot'); overBest.classList.remove('hidden');
+    }
+
+    if (friendScore != null) {
+      overFriend.classList.remove('hidden');
+      if (t > friendScore) { overFriend.textContent = 'Freund geschlagen! (' + fmt(friendScore) + ' s)'; overFriend.classList.add('hot'); }
+      else { overFriend.textContent = 'Freund: ' + fmt(friendScore) + ' s – nur ' + fmt(friendScore - t) + ' s gefehlt'; overFriend.classList.remove('hot'); }
+    } else overFriend.classList.add('hidden');
+
+    const streak = num('streak');
+    overStats.innerHTML = 'Tagesbestzeit: <b>' + fmt(todayBest()) + ' s</b>' +
+      (streak > 0 ? ' · Serie: <b>' + streak + (streak === 1 ? ' Tag' : ' Tage') + '</b>' : '');
+
+    if (newBest) setTimeout(() => { tone(660, .09, 'triangle', .14); setTimeout(() => tone(880, .14, 'triangle', .14), 100); }, 340);
+    renderHudBest();
+  }
+  function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); } }
+
+  // ---------- Input ----------
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play') return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    ptrs.set(e.pointerId, e.clientX < W / 2 ? 'L' : 'R');
+  });
+  cv.addEventListener('pointermove', e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, e.clientX < W / 2 ? 'L' : 'R');
+  });
+  const ptrUp = e => ptrs.delete(e.pointerId);
+  cv.addEventListener('pointerup', ptrUp);
+  cv.addEventListener('pointercancel', ptrUp);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('keydown', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; if (state === 'play') e.preventDefault(); }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; if (state === 'play') e.preventDefault(); }
+    else if (e.code === 'Space' || e.code === 'Enter') {
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+      if (e.repeat) return;
+      if (state === 'menu') { e.preventDefault(); start('free'); }
+      else if (state === 'over' && overT <= 0) { e.preventDefault(); start(mode); }
+      else if (state === 'paused') { e.preventDefault(); resume(); }
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (state === 'play') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; } }
+    else last = 0;
+  });
+
+  const blurBtn = b => b.addEventListener('click', () => b.blur());
+  ['btnDaily', 'btnFree', 'btnAgain', 'btnShare', 'btnMenu', 'btnResume', 'btnQuit'].forEach(id => blurBtn($(id)));
+  $('btnDaily').addEventListener('click', () => start('daily'));
+  $('btnFree').addEventListener('click', () => start('free'));
+  $('btnAgain').addEventListener('click', () => start(mode));
+  $('btnMenu').addEventListener('click', toMenu);
+  $('btnQuit').addEventListener('click', toMenu);
+  $('btnResume').addEventListener('click', resume);
+  $('btnShare').addEventListener('click', async () => {
+    const label = mode === 'daily' ? 'RINGFLUCHT Tageslauf ' + dateStr() : 'RINGFLUCHT Freies Spiel';
+    const txt = label + ': ' + fmt(t) + ' s überlebt! Schaffst du mehr?';
+    const url = location.href.split('?')[0].split('#')[0] + '?s=' + round1(t);
+    try {
+      if (navigator.share) { await navigator.share({ title: 'RINGFLUCHT', text: txt, url }); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt + ' ' + url); toast('Text kopiert – jetzt teilen!'); return; }
+      toast(txt + ' ' + url);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      toast(txt + ' ' + url);
+    }
+  });
+
+  // ---------- Spawning ----------
+  function spawnWall() {
+    const diff = Math.min(1, t / 45);
+    const speed = (0.40 + 0.42 * diff) * R;
+    const thick = 0.17 * R;
+    const gapHalf = 0.50 - 0.21 * diff;
+    const maxDelta = 1.10;
+    let gc = prevGc + (rnd() * 2 - 1) * maxDelta;
+    gc = -Math.PI / 2 + mod(gc + Math.PI / 2, Math.PI * 2);
+    const dir = wallCount % 2 === 0 ? 1 : -1;
+    const rotSpeed = (wallCount < 3 || rnd() < 0.35) ? 0 : dir * (0.18 + 0.45 * diff);
+    walls.push({ r: 1.55 * R, thick, gapHalf, gc, rot: 0, rotSpeed, speed, color: wallCount % 3, passed: false, margin: 9, fade: 1 });
+    prevGc = gc; wallCount++;
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    // particles
+    for (let i = 0; i < P_MAX; i++) {
+      const p = parts[i]; if (!p.alive) continue;
+      p.life -= dt; if (p.life <= 0) { p.alive = false; continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt;
+      const damp = Math.max(0, 1 - 1.4 * dt); p.vx *= damp; p.vy *= damp;
+    }
+    // trail
+    for (let i = trail.length - 1; i >= 0; i--) { trail[i].life -= dt; if (trail[i].life <= 0) trail.splice(i, 1); }
+    // decay
+    shake = Math.max(0, shake - dt * 2.6);
+    flash = Math.max(0, flash - dt * 3.0);
+    nearT = Math.max(0, nearT - dt);
+
+    if (state === 'play') {
+      t += dt;
+      let d = 0;
+      if (keys.left) d -= 1; if (keys.right) d += 1;
+      for (const s of ptrs.values()) { if (s === 'L') d -= 1; else if (s === 'R') d += 1; }
+      if (d > 1) d = 1; if (d < -1) d = -1;
+      pAng += d * PSPEED * dt;
+
+      spawnT -= dt;
+      if (spawnT <= 0) { spawnWall(); spawnT += 0.80 * R / walls[walls.length - 1].speed; }
+
+      const pr = PR * R, bandOut = pr + PTOL * R, bandIn = pr - PTOL * R;
+      for (let i = 0; i < walls.length; i++) {
+        const w = walls[i];
+        w.rot += w.rotSpeed * dt;
+        w.r -= w.speed * dt;
+        const rOut = w.r + w.thick;
+        if (w.r < bandOut && rOut > bandIn) {
+          const margin = w.gapHalf - PHALF - Math.abs(wrap(pAng - (w.gc + w.rot)));
+          if (margin < w.margin) w.margin = margin;
+          if (margin < 0) { die(); return; }
+        }
+        if (!w.passed && rOut < bandIn) {
+          w.passed = true;
+          if (w.margin < 0.09) {
+            nearT = 0.45;
+            if (shake < 0.25) shake = 0.25;
+            tone(1400, 0.06, 'square', 0.05);
+            burst(px(), py(), 8, ['#ffe9a8', '#ffffff'], 120);
+          }
+        }
+        if (rOut < 0.36 * R) w.fade = Math.max(0, (rOut - 0.26 * R) / (0.10 * R));
+      }
+      walls = walls.filter(w => w.fade > 0);
+
+      trail.push({ a: pAng, life: 0.22 });
+      const shown = fmt(t);
+      if (hudTime.textContent !== shown) hudTime.textContent = shown;
+    } else if (state === 'over') {
+      overT -= dt;
+      if (overT <= 0 && !overShown) { overShown = true; show(over, true); }
+    }
+  }
+
+  // ---------- Draw ----------
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = bgFill; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = glowFill; ctx.fillRect(0, 0, W, H);
+
+    let sx = 0, sy = 0;
+    if (shake > 0 && !reduceMotion) { sx = (Math.random() * 2 - 1) * shake * 11; sy = (Math.random() * 2 - 1) * shake * 11; }
+    ctx.save(); ctx.translate(sx, sy);
+
+    // orbit rings
+    ctx.strokeStyle = 'rgba(120,150,255,0.16)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, PR * R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 0.34 * R, 0, Math.PI * 2); ctx.stroke();
+
+    // core
+    const pulse = 1 + 0.06 * Math.sin(clock * 5) * (state === 'play' ? 1 : 0.6);
+    ctx.beginPath(); ctx.arc(cx, cy, 0.20 * R * pulse, 0, Math.PI * 2); ctx.fillStyle = '#132a5c'; ctx.fill();
+    ctx.strokeStyle = '#4f7dff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 0.08 * R * pulse, 0, Math.PI * 2); ctx.fillStyle = '#9db7ff'; ctx.fill();
+
+    // menu decor
+    if (state === 'menu') {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(clock * 0.25); ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * Math.PI * 2 / 3 + 0.18, a1 = (i + 1) * Math.PI * 2 / 3 - 0.18;
+        ctx.beginPath(); ctx.arc(0, 0, 0.64 * R, a0, a1); ctx.arc(0, 0, 0.47 * R, a1, a0, true); ctx.closePath();
+        ctx.fillStyle = WC[i].fill; ctx.fill();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // walls
+    for (const w of walls) {
+      const rOut = w.r + w.thick, rIn = Math.max(0.21 * R, w.r);
+      if (rOut <= rIn) continue;
+      const gc = w.gc + w.rot;
+      const a0 = gc + w.gapHalf, a1 = gc + Math.PI * 2 - w.gapHalf;
+      ctx.globalAlpha = Math.max(0, Math.min(1, w.fade));
+      ctx.beginPath(); ctx.arc(cx, cy, rOut, a0, a1); ctx.arc(cx, cy, rIn, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = WC[w.color].fill; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, rIn + 1.5, a0, a1);
+      ctx.strokeStyle = WC[w.color].edge; ctx.lineWidth = 3; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // trail
+    for (const p of trail) {
+      const k = p.life / 0.22;
+      ctx.globalAlpha = k * 0.5;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(p.a) * PR * R, cy + Math.sin(p.a) * PR * R, 7 * k + 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffb44d'; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // player
+    if (state === 'play' || state === 'paused') {
+      const x = px(), y = py();
+      ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fillStyle = '#ffd23f'; ctx.fill();
+      if (nearT > 0) {
+        ctx.globalAlpha = Math.min(1, nearT / 0.3);
+        ctx.fillStyle = '#ffe9a8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('KNAPP!', x, y - 22); ctx.globalAlpha = 1;
+      }
+    }
+
+    // particles
+    for (let i = 0; i < P_MAX; i++) {
+      const p = parts[i]; if (!p.alive) continue;
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+      ctx.fillStyle = p.col;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+
+    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.28) + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ---------- Loop ----------
+  function frame(now) {
+    if (!last) last = now;
+    let dt = (now - last) / 1000; last = now;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    clock += dt;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Boot ----------
+  renderMute();
+  renderStats();
+  renderChallenge();
+  renderHudBest();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
