@@ -56,6 +56,14 @@
   .boardList .tm { font-weight: 800; }
   .boardNote { text-align: center; font-size: .82rem; opacity: .65; margin-top: 4px; }
 
+  .consent { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); z-index: 40; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: rgba(14,20,44,.97); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 12px 40px rgba(0,0,0,.5); font-size: .9rem; line-height: 1.45; }
+  .consent p { margin: 0; }
+  .consentBtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .btn.small { width: auto; min-height: 44px; padding: 8px 16px; font-size: .95rem; border-radius: 14px; flex: 1 1 auto; }
+  .btn.revive { background: linear-gradient(135deg, #22d3ee, #4f7dff); border-color: transparent; box-shadow: 0 10px 30px rgba(34,211,238,.3); }
+  .linkBtn { background: none; border: 0; padding: 6px 4px; color: #9db7ff; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+  .foot { margin: 2px 0 0; font-size: .8rem; opacity: .8; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .foot a { color: #9db7ff; }
   #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
     background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
     opacity: 0; transition: opacity .2s, transform .2s; z-index: 30; max-width: 88vw; text-align: center; pointer-events: none; }
@@ -88,6 +96,7 @@
   </div>
   <div id="stats" class="stats"></div>
   <p class="hint">Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.<br>Deine Tageslauf-Zeit kommt automatisch in die Bestenliste.</p>
+  <p class="foot"><a href="datenschutz.html">Datenschutz</a> · <a href="impressum.html">Impressum</a><button id="adPrefs" class="linkBtn hidden">Werbe-Einstellungen</button></p>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -97,6 +106,8 @@
   <div id="overFriend" class="banner hidden"></div>
   <div id="overStats" class="stats"></div>
   <div id="lbMine" class="stats"></div>
+  <div id="reviveMsg" class="stats"></div>
+  <button id="btnRevive" class="btn revive hidden">Zweite Chance – Werbeclip ansehen</button>
   <button id="lbRetry" class="btn ghost hidden">Zeit erneut senden</button>
   <button id="btnAgain" class="btn primary">Nochmal</button>
   <button id="btnShare" class="btn">Teilen</button>
@@ -107,6 +118,15 @@
   <div class="logo">PAUSE</div>
   <button id="btnResume" class="btn primary">Weiter</button>
   <button id="btnQuit" class="btn ghost">Zum Menü</button>
+</div>
+
+<div id="consent" class="consent hidden" role="dialog" aria-label="Werbe-Einstellungen">
+  <p>Wir möchten Werbung zeigen, damit RINGFLUCHT kostenlos bleibt. Mit „Einverstanden“ erlaubst du, dass dabei Daten an Google übertragen und gespeichert werden. Du kannst ablehnen und trotzdem spielen.</p>
+  <div class="consentBtns">
+    <button id="consentYes" class="btn primary small">Einverstanden</button>
+    <button id="consentNo" class="btn small">Ablehnen</button>
+    <a href="datenschutz.html" class="linkBtn">Datenschutz</a>
+  </div>
 </div>
 
 <div id="toast" role="status"></div>
@@ -122,6 +142,10 @@
   const statsEl = $('stats'), challengeEl = $('challenge');
   const nameInput = $('nameInput'), boardEl = $('board'), boardList = $('boardList'), boardNote = $('boardNote'), lbMine = $('lbMine'), lbRetry = $('lbRetry');
   const API = 'https://ringflucht-api.luedeckemurat.workers.dev';
+  // Google H5 Games Ads (AdSense). Put your publisher ID here (e.g. 'ca-pub-1234567890123456') to turn ads on. Empty = ads off.
+  const ADS = { client: '', test: false, frequencyHint: '30s' };
+  const consentEl = $('consent'), consentYes = $('consentYes'), consentNo = $('consentNo'), adPrefs = $('adPrefs');
+  const btnRevive = $('btnRevive'), reviveMsg = $('reviveMsg');
 
   // ---------- Helpers ----------
   const store = {
@@ -207,6 +231,7 @@
   let walls = [], wallCount = 0, prevGc = -Math.PI / 2, spawnT = 0.8;
   let shake = 0, flash = 0, nearT = 0, overT = 0, overShown = false;
   let trail = [], clock = 0, last = 0, runId = 0;
+  let revived = false, adBusy = false, adsLoaded = false, invuln = 0, pendingDaily = null, lastScore = 0;
   let friendScore = null;
   const ptrs = new Map();
   const keys = { left: false, right: false };
@@ -248,13 +273,16 @@
 
   // ---------- Flow ----------
   function start(m) {
+    flushDaily();
     audio();
     mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
+    revived = false; invuln = 0; adBusy = false;
     walls.length = 0; wallCount = 0; prevGc = -Math.PI / 2; spawnT = 0.8;
     ptrs.clear(); keys.left = false; keys.right = false;
     shake = 0; flash = 0; nearT = 0; trail.length = 0; overShown = false; runId++;
     rnd = (m === 'daily') ? mulberry32(hash('ringflucht|' + dateStr())) : Math.random;
     show(menu, false); show(over, false); show(pauseEl, false);
+    reviveMsg.textContent = ''; show(btnRevive, false);
     hud.classList.remove('hidden');
     hudMode.textContent = m === 'daily' ? 'Tageslauf' : 'Freies Spiel';
     hudTime.textContent = '0,0';
@@ -263,7 +291,9 @@
     tone(392, .09, 'triangle', .15); setTimeout(() => tone(587, .12, 'triangle', .15), 90);
   }
   function toMenu() {
+    flushDaily();
     state = 'menu'; walls.length = 0; trail.length = 0; ptrs.clear(); keys.left = false; keys.right = false;
+    reviveMsg.textContent = ''; show(btnRevive, false);
     show(over, false); show(pauseEl, false); show(menu, true); hud.classList.add('hidden');
     renderStats(); renderChallenge(); loadBoard();
   }
@@ -309,8 +339,14 @@
 
     if (newBest) setTimeout(() => { tone(660, .09, 'triangle', .14); setTimeout(() => tone(880, .14, 'triangle', .14), 100); }, 340);
     renderHudBest();
-    lbMine.textContent = ''; show(lbRetry, false);
-    if (mode === 'daily') submitDaily();
+    lbMine.textContent = ''; show(lbRetry, false); reviveMsg.textContent = '';
+    if (mode === 'daily') pendingDaily = round1(t);
+    if (adsAllowed() && !revived) {
+      show(btnRevive, true);
+    } else {
+      show(btnRevive, false);
+      flushDaily();
+    }
   }
   function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); } }
 
@@ -411,6 +447,7 @@
       for (const s of ptrs.values()) { if (s === 'L') d -= 1; else if (s === 'R') d += 1; }
       if (d > 1) d = 1; if (d < -1) d = -1;
       pAng += d * PSPEED * dt;
+      if (invuln > 0) invuln -= dt;
 
       spawnT -= dt;
       if (spawnT <= 0) { spawnWall(); spawnT += 0.80 * R / walls[walls.length - 1].speed; }
@@ -424,7 +461,7 @@
         if (w.r < bandOut && rOut > bandIn) {
           const margin = w.gapHalf - PHALF - Math.abs(wrap(pAng - (w.gc + w.rot)));
           if (margin < w.margin) w.margin = margin;
-          if (margin < 0) { die(); return; }
+          if (margin < 0 && invuln <= 0) { die(); return; }
         }
         if (!w.passed && rOut < bandIn) {
           w.passed = true;
@@ -509,6 +546,10 @@
       ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
       ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fillStyle = '#ffd23f'; ctx.fill();
+      if (invuln > 0) {
+        ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(34,211,238,.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+      }
       if (nearT > 0) {
         ctx.globalAlpha = Math.min(1, nearT / 0.3);
         ctx.fillStyle = '#ffe9a8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -571,9 +612,15 @@
       boardNote.textContent = 'Bestenliste gerade nicht erreichbar.';
     }
   }
-  async function submitDaily() {
+  function flushDaily() {
+    if (mode !== 'daily' || pendingDaily == null) { pendingDaily = null; return; }
+    const v = pendingDaily; pendingDaily = null;
+    submitScore(v);
+  }
+  async function submitScore(myT) {
     if (!API) return;
-    const id = runId, myT = round1(t);
+    lastScore = myT;
+    const id = runId;
     const name = ((nameInput.value || '').trim().slice(0, 16)) || 'Spieler';
     show(lbRetry, false);
     lbMine.textContent = 'Sende Zeit an die Bestenliste …';
@@ -596,12 +643,80 @@
     }
   }
 
+  // ---------- Rewarded ads: one "second chance" per run ----------
+  function adsConfigured() { return !!ADS.client; }
+  function adsAllowed() { return adsConfigured() && store.get('consent') === 'yes'; }
+  function renderConsent() {
+    show(consentEl, adsConfigured() && !store.get('consent'));
+    show(adPrefs, adsConfigured());
+  }
+  function updateReviveButton() {
+    if (state === 'over') show(btnRevive, adsAllowed() && !revived);
+  }
+  function loadAds() {
+    if (!adsConfigured() || adsLoaded) return;
+    adsLoaded = true;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-ad-frequency-hint', ADS.frequencyHint);
+    if (ADS.test) s.setAttribute('data-adbreak-test', 'on');
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+    s.crossOrigin = 'anonymous';
+    s.onload = () => { try { adConfig({ preloadAdBreaks: 'on', sound: 'off' }); } catch (_) {} };
+    s.onerror = () => { adsLoaded = false; };
+    document.head.appendChild(s);
+  }
+  function requestReviveAd() {
+    if (!adsAllowed() || revived || adBusy || state !== 'over') return;
+    if (typeof window.adBreak !== 'function' || !adsLoaded) { reviveMsg.textContent = 'Werbung ist noch nicht bereit. Versuch es gleich nochmal.'; return; }
+    adBusy = true; show(btnRevive, false); reviveMsg.textContent = 'Werbung lädt …';
+    let done = false;
+    const finish = (grant, msg) => {
+      if (done) return; done = true; adBusy = false;
+      if (grant) { reviveMsg.textContent = ''; doRevive(); }
+      else { reviveMsg.textContent = msg; updateReviveButton(); }
+    };
+    try {
+      adBreak({
+        type: 'reward',
+        name: 'zweite-chance',
+        beforeAd: () => {},
+        afterAd: () => {},
+        beforeReward: (showAdFn) => { try { showAdFn(); } catch (_) {} },
+        adViewed: () => finish(true),
+        adDismissed: () => finish(false, 'Clip nicht zu Ende gesehen. Keine zweite Chance.'),
+        adBreakDone: (info) => {
+          const st = info && info.breakStatus;
+          if (st === 'viewed') finish(true);
+          else if (st === 'dismissed') finish(false, 'Clip nicht zu Ende gesehen. Keine zweite Chance.');
+          else finish(false, 'Kein Werbeclip verfügbar. Versuch es gleich nochmal.');
+        }
+      });
+    } catch (_) { finish(false, 'Werbung gerade nicht möglich.'); }
+  }
+  function doRevive() {
+    revived = true; state = 'play'; overShown = false; show(over, false); show(pauseEl, false);
+    ptrs.clear(); keys.left = false; keys.right = false;
+    walls = walls.filter(w => w.r > 0.95 * R);
+    spawnT = 0.9; invuln = 1.1; trail.length = 0; shake = 0.3; flash = Math.max(flash, 0.4);
+    burst(px(), py(), 26, ['#22d3ee', '#ffffff', '#ffd23f'], 220);
+    tone(523, .09, 'triangle', .16); setTimeout(() => tone(784, .14, 'triangle', .16), 100);
+  }
+
   // ---------- Boot ----------
   if (!API) boardEl.classList.add('hidden');
   nameInput.value = str('name');
   nameInput.addEventListener('input', () => { store.set('name', nameInput.value.trim().slice(0, 16)); });
   nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
-  lbRetry.addEventListener('click', () => { lbRetry.blur(); submitDaily(); });
+  lbRetry.addEventListener('click', () => { lbRetry.blur(); submitScore(lastScore); });
+  btnRevive.addEventListener('click', () => { btnRevive.blur(); requestReviveAd(); });
+  consentYes.addEventListener('click', () => { consentYes.blur(); store.set('consent', 'yes'); renderConsent(); loadAds(); updateReviveButton(); });
+  consentNo.addEventListener('click', () => { consentNo.blur(); store.set('consent', 'no'); renderConsent(); updateReviveButton(); });
+  adPrefs.addEventListener('click', () => { adPrefs.blur(); store.set('consent', ''); renderConsent(); if (adsAllowed()) loadAds(); updateReviveButton(); });
+  renderConsent();
+  if (adsAllowed()) loadAds();
   renderMute();
   renderStats();
   renderChallenge();

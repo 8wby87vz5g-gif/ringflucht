@@ -1,0 +1,59 @@
+# RINGFLUCHT – Geld verdienen: was schon fertig ist und was du noch tun musst
+
+Stand: Dezember 2026. Kurz und einfach.
+
+## Was im Spiel schon eingebaut ist
+
+- **Belohnte Werbung „Zweite Chance“**: Nach dem Tod kann der Spieler einmal pro Runde einen Werbeclip ansehen und weiterspielen. Die Tageslauf-Zeit wird erst gesendet, wenn die Runde wirklich endet.
+- **Werbe-Einwilligung**: Das Fenster „Werbe-Einstellungen“ erscheint beim ersten Besuch, sobald Werbung eingeschaltet ist. Ohne „Einverstanden“ wird kein Werbe-Skript geladen. Über „Werbe-Einstellungen“ im Menü kann man die Wahl ändern.
+- **Datenschutz-Seite** (`datenschutz.html`) und **Impressum-Vorlage** (`impressum.html`).
+- **Werbung ist aus, solange keine Publisher-ID eingetragen ist.** Das Spiel bleibt also jetzt genau so spielbar wie vorher.
+- **Fertiges ZIP für Portale**: `dist/ringflucht-portal.zip` (enthalten: `index.html`, `datenschutz.html`, `impressum.html`).
+
+## Was du tun musst (in dieser Reihenfolge)
+
+### 1. Impressum ausfüllen (Pflicht in Deutschland)
+
+Öffne `impressum.html` und ersetze `[DEIN NAME]`, `[STRASSE UND HAUSNUMMER]`, `[PLZ ORT]`, `[DEINE E-MAIL-ADRESSE]`. Trag auch in `datenschutz.html` eine Kontakt-E-Mail ein. Ohne vollständiges Impressum darfst du in Deutschland nicht gewerblich werben.
+
+### 2. AdSense-Konto und H5 Games Ads beantragen
+
+1. Konto auf <https://adsense.google.com> anlegen und die Seite `https://8wby87vz5g-gif.github.io/ringflucht/` anmelden.
+2. Für Werbung **im Spiel** zusätzlich das Formular für **H5 Games Ads** ausfüllen: <https://adsense.google.com/start/h5-beta/>. Das ist eine Bewerbung. Die Freigabe ist nicht garantiert.
+3. Wenn du freigeschaltet bist: Deine Publisher-ID (`ca-pub-…`) in `index.html` eintragen:
+   ```js
+   const ADS = { client: 'ca-pub-DEINE-ID', test: false, frequencyHint: '30s' };
+   ```
+   Zum Testen zuerst `test: true` setzen (Google zeigt dann Test-Anzeigen).
+4. Datei hochladen (`git push`). Das Werbefenster und der Knopf „Zweite Chance“ erscheinen dann automatisch.
+
+Hinweis: Google prüft, ob die Seite genug eigene Inhalte hat. Eine einzelne Spielseite auf einer `github.io`-Adresse wird oft abgelehnt. Besser ist eine eigene Domain (z. B. `ringflucht.de`) mit einer kleinen Startseite. Das kannst du später machen.
+
+### 3. itch.io (geht sofort, ohne Bewerbung)
+
+1. Konto auf <https://itch.io> anlegen.
+2. „New Game“ → „HTML Game“ → `dist/ringflucht-portal.zip` hochladen.
+3. Bei „Pricing“ „Name your own price“ wählen (z. B. 0 € oder mehr). Spieler können freiwillig Geld geben; itch.io behält standardmäßig 10 %.
+
+### 4. CrazyGames und Poki (bringen die meisten Spieler)
+
+- **CrazyGames**: <https://docs.crazygames.com> – erst „Basic Launch“ (ohne Geld, SDK freiwillig). Für Einnahmen ist „Full Launch“ mit der CrazyGames-SDK nötig. Die SDK ersetzt dann eigene Werbung. Sag Bescheid, wenn du so weit bist: Dann baue ich die SDK ein und entferne AdSense für diese Version.
+- **Poki**: Bewerbung über <https://developers.poki.com>. Poki-Deals verlangen Web-Exklusivität (Standard 5 Jahre). Dann darfst du dasselbe Spiel nicht parallel auf anderen Web-Portalen mit Werbung anbieten. Lies die Bedingungen genau.
+- **Wichtig**: Auf Portalen mit eigener SDK darf keine fremde Werbung (AdSense) im Spiel sein.
+
+### 5. Später: „Werbung entfernen“ verkaufen
+
+Dafür braucht man ein Stripe-Konto und einen kleinen Server-Teil (Bezahlung prüfen, Code ausstellen). Das lohnt sich erst, wenn regelmäßig Werbung läuft. Sag Bescheid, dann baue ich es.
+
+## Regeln, die du nicht brechen darfst
+
+- Keine Werbung ohne Einwilligung laden (das macht das Spiel schon richtig).
+- Keine künstlichen Klicks auf Anzeigen, nicht selbst klicken, nicht dazu auffordern.
+- Keine irreführenden Texte wie „Klicke hier, um zu gewinnen“.
+- Der Knopf „Zweite Chance“ muss klar sagen, dass ein Werbeclip kommt.
+
+## Was schon geprüft ist
+
+- Ohne Publisher-ID: kein Werbefenster, kein Werbe-Skript, keine „Zweite Chance“. Tageslauf-Zeit wird sofort gesendet.
+- Mit Publisher-ID (Testlauf mit Attrappe): Werbefenster erscheint; ohne Zustimmung lädt kein Skript; nach „Einverstanden“ lädt das Skript, nach „Ablehnen“ nicht; nach angesehenem Clip gibt es genau eine zweite Chance; die Zeit wird erst nach dem endgültigen Ende gesendet; bei Abbruch des Clips oder leerem Clip gibt es keine zweite Chance.
+- **Nicht geprüft**: echte Google-Anzeigen (dafür fehlt die Publisher-ID) und das Aussehen der neuen Fenster im Browser.
