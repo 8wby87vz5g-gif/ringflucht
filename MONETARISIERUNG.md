@@ -6,15 +6,15 @@ Stand: Dezember 2026. Kurz und einfach.
 
 - **Belohnte Werbung „Zweite Chance“**: Nach dem Tod kann der Spieler einmal pro Runde einen Werbeclip ansehen und weiterspielen. Die Tageslauf-Zeit wird erst gesendet, wenn die Runde wirklich endet.
 - **Werbe-Einwilligung**: Das Fenster „Werbe-Einstellungen“ erscheint beim ersten Besuch, sobald Werbung eingeschaltet ist. Ohne „Einverstanden“ wird kein Werbe-Skript geladen. Über „Werbe-Einstellungen“ im Menü kann man die Wahl ändern.
-- **Datenschutz-Seite** (`datenschutz.html`) und **Impressum-Vorlage** (`impressum.html`).
+- **Datenschutz-Seite** (`datenschutz.html`) und **Impressum** (`impressum.html`) mit den Daten von MURAY AI Agency / Murat Lüdecke.
 - **Werbung ist aus, solange keine Publisher-ID eingetragen ist.** Das Spiel bleibt also jetzt genau so spielbar wie vorher.
 - **Fertiges ZIP für Portale**: `dist/ringflucht-portal.zip` (enthalten: `index.html`, `datenschutz.html`, `impressum.html`).
 
 ## Was du tun musst (in dieser Reihenfolge)
 
-### 1. Impressum ausfüllen (Pflicht in Deutschland)
+### 1. Impressum (erledigt)
 
-Öffne `impressum.html` und ersetze `[DEIN NAME]`, `[STRASSE UND HAUSNUMMER]`, `[PLZ ORT]`, `[DEINE E-MAIL-ADRESSE]`. Trag auch in `datenschutz.html` eine Kontakt-E-Mail ein. Ohne vollständiges Impressum darfst du in Deutschland nicht gewerblich werben.
+`impressum.html` und `datenschutz.html` enthalten jetzt die Daten von MURAY AI Agency / Murat Lüdecke. Prüfe bitte, ob Telefonnummer und Anschrift öffentlich sichtbar sein sollen. Du kannst die Nummer auch entfernen, wenn du sie nicht angeben willst.
 
 ### 2. AdSense-Konto und H5 Games Ads beantragen
 
