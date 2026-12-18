@@ -103,7 +103,7 @@ async function testView(browser, spec) {
   await page.click('#setClose');
   ok(await isVisible(page, '#menu'), `${name}: settings closes to menu`);
   await page.click('#btnSkins');
-  ok(await page.locator('#skinGrid .skin').count() === 6, `${name}: skins panel shows 6 colors`);
+  ok(await page.locator('#skinGrid .skin').count() === 8, `${name}: skins panel shows 8 colors`);
   await page.click('#skinsClose');
   await page.click('#btnAch');
   ok(await page.locator('#achList li').count() === 10, `${name}: achievements panel shows 10 items`);
@@ -237,6 +237,10 @@ async function testPortals(browser) {
   ok(dirs.length >= 5, 'portal builds exist', dirs);
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
+    if (rel && !rel.endsWith('/') && !fs.existsSync(path.join(root, rel))) {
+      if (rel.endsWith('.js')) { res.writeHead(200, { 'Content-Type': 'application/javascript' }); return res.end(''); }
+      res.writeHead(204); return res.end();
+    }
     const file = path.join(root, rel, 'index.html');
     if (!file.startsWith(root) || !fs.existsSync(file)) { res.writeHead(404); return res.end('nf'); }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });

@@ -20,13 +20,13 @@ import { simulateRun } from './engine.js';
 
 const MAX_NAME = 16;
 const MIN_TIME = 0.1;
-const MAX_TIME = 600;
+const MAX_TIME = 14400;
 const TOP_N = 20;
 const MIN_GAP_MS = 10000;
 const MAX_PER_IP_PER_DAY = 80;
 const MIN_SESSION_GAP_MS = 800;
 const MAX_SESSIONS_PER_IP_PER_DAY = 400;
-const SESSION_MAX_AGE_MS = 3 * 3600 * 1000;
+const SESSION_MAX_AGE_MS = 5 * 3600 * 1000;
 const ELAPSED_TOLERANCE_MS = 2500;
 // Shop products (prices in euro cents). Must match the SHOP list in index.html.
 const PRODUCTS = {

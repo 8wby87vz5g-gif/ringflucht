@@ -75,3 +75,10 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 views, starts, runs, shares, runSeconds, avgRunSeconds, installs, errors, adImpressions, rewardedAds, interstitialAds, iapCount, iapTest, iapRevenueCents, uniqueVisitors, returningVisitors, players, adsByPlatform, adRevenueEur (0), iapRevenueEur (0).
 - Werbeeinnahmen und IAP-Umsatz bleiben 0, bis echte Abrechnungsdaten vorliegen; Zähler sind Ereignisse, kein Geld.
 - Kosten: 0 € (JDK, Android SDK, Capacitor, AdMob-Test, Emulator sind kostenlos).
+
+## Spiel-Update 18.12.2026 – Endlose Schwierigkeit und Stufen
+- Schwierigkeit steigt ohne Stopp: schneller Anstieg in der ersten Minute, danach langsamer Anstieg bis 2 Stunden (Geschwindigkeit, Lücke, Rotation, Sprungweite).
+- Stufen alle 30 Sekunden: HUD „Stufe N“, Aufstiegs-Ton und Hinweis, beste Stufe wird gespeichert, Ergebnis zeigt die Stufe.
+- Bestenlisten-Prüfung auf dem Server angepasst (gleiche Formel in `worker/src/engine.js`), max. geprüfte Zeit 4 Stunden, max. 20.000 Eingaben, Session 5 Stunden.
+- Live: ringflucht.muray-d.de und ringflucht-api. Tests: Browser 119/119, API 26/26, Portal-SDK 24/24, Shop 12/12, PWA 12/12.
+- Portal-Pakete neu gebaut (Standardsprache Englisch auf Portalen).

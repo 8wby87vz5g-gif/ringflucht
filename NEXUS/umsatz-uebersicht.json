@@ -1,0 +1,120 @@
+{
+  "project": "RINGFLUCHT",
+  "updated": "2026-12-18",
+  "source": "https://ringflucht-api.luedeckemurat.workers.dev/api/stats",
+  "fetchedAt": "2026-12-18",
+  "stats": {
+    "day": "2026-12-18",
+    "today": {
+      "views": 45,
+      "starts": 45,
+      "runs": 10,
+      "shares": 0,
+      "runSeconds": 30.9,
+      "avgRunSeconds": 3.1,
+      "installs": 0,
+      "errors": 0,
+      "adImpressions": 0,
+      "rewardedAds": 0,
+      "interstitialAds": 0,
+      "iapCount": 0,
+      "iapTest": 0,
+      "iapRevenueCents": 0
+    },
+    "total": {
+      "views": 45,
+      "starts": 45,
+      "runs": 10,
+      "shares": 0,
+      "runSeconds": 30.9,
+      "avgRunSeconds": 3.1,
+      "installs": 0,
+      "errors": 0,
+      "adImpressions": 0,
+      "rewardedAds": 0,
+      "interstitialAds": 0,
+      "iapCount": 0,
+      "iapTest": 0,
+      "iapRevenueCents": 0
+    },
+    "uniqueVisitors": 43,
+    "returningVisitors": 0,
+    "players": 10,
+    "adsByPlatform": {
+      "android": 0,
+      "ios": 0,
+      "web": 0,
+      "portal": 0
+    },
+    "adRevenueEur": 0,
+    "iapRevenueEur": 0,
+    "note": "Ad and IAP revenue stay 0 until payout reports exist; counters are events, not money."
+  },
+  "revenue": {
+    "adsEur": 0,
+    "iapEur": 0,
+    "donationsEur": 0,
+    "totalEur": 0,
+    "costsEur": 0,
+    "profitEur": 0
+  },
+  "platforms": [
+    {
+      "name": "Web/PWA",
+      "url": "https://ringflucht.muray-d.de/",
+      "status": "live, installable",
+      "revenueEur": 0,
+      "paymentAccount": "none needed; AdSense/H5 Games Ads not applied"
+    },
+    {
+      "name": "itch.io",
+      "url": "https://ringflucht.itch.io/ringflucht",
+      "status": "live, donations enabled (name your own price, minimum 0 EUR, suggested 2.99 EUR)",
+      "revenueEur": 0,
+      "paymentAccount": "PayPal connected (merchant id RY536Y7LFNEYQ), payout mode direct to seller, currency EUR"
+    },
+    {
+      "name": "CrazyGames",
+      "status": "package ready (dist/portals/ringflucht-crazygames.zip), SDK test passed, not submitted",
+      "revenueEur": 0,
+      "paymentAccount": "account 'muray' logged in; payout not set up"
+    },
+    {
+      "name": "GameDistribution",
+      "status": "package ready (dist/portals/ringflucht-gamedistribution.zip), SDK test passed, not submitted",
+      "revenueEur": 0,
+      "paymentAccount": "not set up"
+    },
+    {
+      "name": "GamePix",
+      "status": "package ready (dist/portals/ringflucht-gamepix.zip), SDK test passed, not submitted",
+      "revenueEur": 0,
+      "paymentAccount": "not set up"
+    },
+    {
+      "name": "Y8",
+      "status": "package ready (dist/portals/ringflucht-y8.zip), SDK test passed; App ID/Game ID missing, not submitted",
+      "revenueEur": 0,
+      "paymentAccount": "not set up"
+    },
+    {
+      "name": "Android",
+      "status": "Capacitor 7, de.muray.games.ringflucht 4.0.0; debug APK and release AAB built, emulator tested, not in Play Store",
+      "revenueEur": 0,
+      "paymentAccount": "Google Play/AdMob not set up (25 USD developer account missing); AdMob test ads only"
+    },
+    {
+      "name": "iOS",
+      "status": "Xcode project prepared, build blocked (no Mac/Xcode)",
+      "revenueEur": 0,
+      "paymentAccount": "not set up"
+    }
+  ],
+  "openTasks": [
+    "Submit portal packages (CrazyGames, GameDistribution, GamePix, Y8) and set up payouts there",
+    "Google Play developer account, real AdMob IDs, Play Billing",
+    "Apply for AdSense/H5 Games Ads for the web version",
+    "iOS build needs a Mac with Xcode",
+    "Track real player numbers once portals and stores are live (via /api/stats)"
+  ]
+}

@@ -20,6 +20,7 @@ const Y8_APP_ID = JSON.stringify(process.env.Y8_APP_ID || '');
 const Y8_GAME_ID = JSON.stringify(process.env.Y8_GAME_ID || '');
 
 const COMMON = `
+  try{ if(!localStorage.getItem('ringflucht.v1.lang')) localStorage.setItem('ringflucht.v1.lang','en'); }catch(e){}
   function loadScript(src, ok){ return new Promise(function(res){ if (ok()) return res(true); var s=document.createElement('script'); s.src=src; s.async=true; s.onload=function(){res(true)}; s.onerror=function(){res(false)}; document.head.appendChild(s); }); }
   function safe(fn){ try{ return fn(); }catch(e){} }
   var adAudio=false;

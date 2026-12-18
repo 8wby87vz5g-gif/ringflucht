@@ -5,8 +5,8 @@
 // the first ring.
 
 const STEP = 1 / 120;
-const MAX_T = 600;
-const MAX_EVENTS = 1500;
+const MAX_T = 14400;
+const MAX_EVENTS = 20000;
 const PR = 0.70, PTOL = 0.05, PHALF = 0.085, PSPEED = 4.2;
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -44,15 +44,17 @@ export function simulateRun(mode, day, events) {
   const bandOut = PR + PTOL, bandIn = PR - PTOL;
 
   function spawnWall() {
-    const diff = Math.min(1, t / 50);
-    const speed = 0.38 + 0.44 * diff;
+    // Must match spawnWall() in index.html exactly.
+    const diff = Math.min(1, t / 60);
+    const deep = Math.min(1, Math.max(0, (t - 60) / 7140));
+    const speed = 0.38 + 0.44 * diff + 0.30 * deep;
     const thick = 0.17;
-    const gapHalf = 0.52 - 0.24 * diff;
-    const maxDelta = 1.10;
+    const gapHalf = 0.52 - 0.24 * diff - 0.10 * deep;
+    const maxDelta = 1.10 + 0.50 * deep;
     let gc = prevGc + (rnd() * 2 - 1) * maxDelta;
     gc = -Math.PI / 2 + mod(gc + Math.PI / 2, Math.PI * 2);
     const dir = wallCount % 2 === 0 ? 1 : -1;
-    const rotSpeed = (wallCount < 3 || rnd() < 0.35) ? 0 : dir * (0.18 + 0.45 * diff);
+    const rotSpeed = (wallCount < 3 || rnd() < 0.35) ? 0 : dir * (0.18 + 0.45 * diff + 0.30 * deep);
     walls.push({ r: 1.55, thick, gapHalf, gc, rot: 0, rotSpeed, speed });
     prevGc = gc; wallCount++;
   }
