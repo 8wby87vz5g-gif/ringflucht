@@ -6,7 +6,8 @@
   "scripts": {
     "sync": "cap sync",
     "build:apk": "cd android && gradlew.bat assembleDebug",
-    "build:aab": "cd android && gradlew.bat bundleRelease"
+    "build:aab": "cd android && gradlew.bat bundleRelease",
+    "sync:android": "node ../tools/sync-android.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.2.0",

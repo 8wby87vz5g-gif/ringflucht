@@ -11,8 +11,8 @@ Stand: 18. Dezember 2026 (Final Release 5.0). Nur tatsächliche Daten und Prüfu
 | Ort | URL | Status |
 |---|---|---|
 | Eigene Domain (Cloudflare Worker `ringflucht-web`) | https://ringflucht.muray-d.de/ | live, Stand 5.0 (inkl. Fix „Freies Spiel“) |
-| APK-Download | https://ringflucht.muray-d.de/downloads/ringflucht.apk | live, Android 5.0.0, per HTTPS |
-| GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live, aber **älterer Stand** (Push steht aus) |
+| APK-Download | https://ringflucht.muray-d.de/downloads/ringflucht.apk | live, Android 5.0.0 Release-Build ohne Testwerbung/Testkäufe, per HTTPS |
+| GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live, aktueller Stand (Push 18.12.2026) |
 | itch.io | https://ringflucht.itch.io/ringflucht | live, Spenden eingerichtet |
 | CrazyGames | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (unabhängiger Test fehlt; neue Einreichungen pausieren 21.12.–10.01.) |
 | GameDistribution | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung/Seitenfehler) |
@@ -82,10 +82,17 @@ Stand: 18. Dezember 2026 (Final Release 5.0). Nur tatsächliche Daten und Prüfu
 - Selbst gefundener Fehler behoben: Ergebnisanzeige „Freies Spiel“ zeigte „undefined“ (`overFree` fehlte). Jetzt „Freies Spiel · Stufe 1“ / „Free Play · Level 1“.
 - Portale neu gebaut (`dist/portals/ringflucht-*.zip`), Y8-IDs weiter leer.
 
+### Release-Build ohne Testwerbung und Testkäufe (18.12.2026)
+- `index.html`: Werbung im App-Build aus (`ADMOB = { rewarded: '', interstitial: '', enabled: false, test: false }`; AdMob wird nicht gestartet, keine Einwilligungsabfrage). Kauf-Testmodus nur noch im Web (`IAP_TEST = !NATIVE`); im App-Build Shop-Button aus, Kauf-Skins Prisma/Galaxy ausgeblendet (6 freie Skins bleiben).
+- Neu gebaut und signiert: `dist/ringflucht-5.0.0-release.aab` (ca. 20,3 MB), `dist/ringflucht-5.0.0-release.apk` (ca. 20,6 MB, SHA-256 `7c5adf08…8138bd`), `dist/ringflucht-5.0.0-debug.apk`; Desktop-APK, `site/downloads/ringflucht.apk` und Live-Download identisch.
+- Fehler gefunden und behoben: Durch `cap sync` landete `site/downloads/ringflucht.apk` in den App-Dateien (APK in der APK, 40,7 MB, Cloudflare-Limit 25 MiB). Neues Tool `tools/sync-android.mjs` (auch `npm run sync:android`) entfernt `downloads/` nach dem Sync; neu gebaut mit 20,6 MB.
+- Prüfungen: `apksigner verify` OK (Upload-Zertifikat `320ea13e…f96bf9`); 16-KB-Check `zipalign -c -P 16 -v 4` OK, keine `.so`-Dateien; AAB ohne Test-Ad-IDs; native Simulation 8/8 (kein Consent, kein AdMob-Aufruf, Shop aus, 6 Skins); Web-Shop 12/12.
+- Emulator Pixel 7/API 35 mit Release-APK: App startet (Anleitung), Menü mit Bestenliste lädt, kein Einwilligungsdialog, kein Shop-Button, Skins nur frei spielbar. Nachweise: `marketing/screenshots/app-5/release-menu-no-ads-no-shop.jpg`, `release-skins-free-only.jpg`.
+- Hinweis: AdMob-Test-App-ID bleibt als `meta-data` in Manifest/`strings.xml` (verhindert Absturz des Ads-SDK beim Start); es werden keine Anzeigen angefragt. Vor echter Werbung ersetzen.
+
 ### GitHub und Sicherheit
-- Lokaler Stand: Commit `fb83ce6` + neue Änderungen (5.0). `origin/main` steht auf `e04f489` (2 Commits dahinter); GitHub Pages ist daher älter als die Live-Seite.
+- Commit `0f60338` am 18.12.2026 auf `origin/main` gepusht (Freigabe des Eigentümers); GitHub Pages verifiziert (Status 200).
 - Secret-Prüfung: keine Schlüssel, Tokens, Passwörter oder Keystores in versionierten Dateien; `mobile/keystore/` und `.env*` sind ignoriert. Keystore-Passwörter nur lokal.
-- Push vorbereitet, **nicht gepusht** – Freigabe des Eigentümers steht aus.
 
 ## Tests (18.12.2026, Release 5.0)
 - API: 26/26 (`cd worker && node test-api.mjs`).
@@ -94,12 +101,10 @@ Stand: 18. Dezember 2026 (Final Release 5.0). Nur tatsächliche Daten und Prüfu
 - Android-Build 5.0: erfolgreich; Emulatorprüfungen siehe oben.
 
 ## Offene Aufgaben (Eigentümer)
-1. Push auf GitHub freigeben (dann ist auch GitHub Pages aktuell).
-2. Google-Play-Konto (25 USD, Karte, Ausweis, Android-Handy), danach Store-Eintrag, Datensicherheit, IARC und 12-Tester-Test.
-3. Entscheidung AdMob: echte App-ID/Einheiten + Einwilligung (CMP/UMP) oder Werbung im Play-Build aus.
-4. Echte In-App-Käufe: Play Billing + Produkte + Service Account; bis dahin Testmodus.
-5. Unabhängige Person spielt das Spiel komplett (Testleitfaden); danach CrazyGames-Checkliste und Einreichung (Termin: vor 21.12. oder ab 11.01.).
-6. Anmeldungen GameDistribution/GamePix/Y8; GameDistribution-Seite zeigt Anwendungsfehler; Y8 App-ID/Game-ID eintragen.
-7. Videos/Trailer/QR-Grafiken freigeben und posten.
-8. iOS: Mac/Xcode nötig.
-9. Optional: AdSense/H5 Games Ads für die Web-Version beantragen.
+1. Google-Play-Konto (25 USD, Karte, Ausweis, Android-Handy), danach Store-Eintrag, Datensicherheit, IARC und 12-Tester-Test. Der Upload-Build ist fertig (`dist/ringflucht-5.0.0-release.aab`).
+2. Optional später: AdMob-Konto mit echten IDs + Einwilligung (CMP/UMP) und Play Billing + Produkte + Service Account; der Release-Build läuft ohne Werbung und ohne Shop.
+3. Unabhängige Person spielt das Spiel komplett (Testleitfaden); danach CrazyGames-Checkliste und Einreichung (Termin: vor 21.12. oder ab 11.01.).
+4. Anmeldungen GameDistribution/GamePix/Y8; GameDistribution-Seite zeigt Anwendungsfehler; Y8 App-ID/Game-ID eintragen.
+5. Videos/Trailer/QR-Grafiken freigeben und posten.
+6. iOS: Mac/Xcode nötig.
+7. Optional: AdSense/H5 Games Ads für die Web-Version beantragen.

@@ -38,7 +38,7 @@ Bauen (Git Bash):
 ```bash
 export JAVA_HOME="/c/Program Files/Microsoft/jdk-21.0.13.103-hotspot"
 export ANDROID_HOME="$HOME/android-dev/sdk"
-cd mobile && npx cap sync android
+node tools/sync-android.mjs   # cap sync + entfernt site/downloads aus den App-Dateien (sonst steckt die APK in der APK)
 cd android && ./gradlew.bat assembleDebug bundleRelease
 ```
 Artefakte:
@@ -52,7 +52,7 @@ Test im Emulator: AVD `ringflucht35` (Pixel 7, Android 15/API 35), `adb install`
 Weiche im Spiel (`index.html`):
 - **Portal-Builds** (`PORTAL` gesetzt): nur Portal-SDK-Werbung (CrazyGames / GameDistribution / GamePix / Y8). Kein AdMob, kein AdSense, kein Shop-Button.
 - **Web/PWA**: nur Google H5 Games Ads (`ADS.client`, weiterhin leer) mit Einwilligung. Kein AdMob.
-- **Android/iOS-App**: nur AdMob (Plugin `@capacitor-community/admob` 7.2.0) mit Google-Testanzeigen-Einheiten (`initializeForTesting: true`, `isTesting: true`). Kein AdSense.
+- **Android/iOS-App (Release-Stand 18.12.2026):** Werbung ist aus (`ADMOB.enabled = false`, keine Einheiten-IDs; AdMob wird nicht gestartet, keine Einwilligungsabfrage). Kein AdSense. Für echte Werbung: echte App-ID in `strings.xml`, echte Einheiten in `ADMOB` eintragen, `enabled: true`, Einwilligung (CMP/UMP) anbinden.
 - Werbung nur nach Einwilligung (eigener Dialog). Keine Werbung während einer Runde: Interstitial nur nach dem Rundenende im Freien Spiel, jede 3. Runde; Rewarded nur als „Zweite Chance“ im Freien Spiel. Tages-/Wochenlauf bleiben werbefrei gewertet.
 - „Werbung entfernen“ schaltet alle Werbung im Web/App aus (Rewarded-Anzeige entfällt dann, korrekt).
 
@@ -66,7 +66,7 @@ Shop (Produkte und Preise als Vorschlag, noch nicht freigegeben):
 | starter | 4,99 € | remove_ads + skins_neon + fx_gold |
 
 - Nur Kosmetik. Keine Vorteile in Bestenlisten oder Wertungen.
-- **Testmodus** (`IAP_TEST = true`): Kauf wird simuliert (650 ms), an `/api/iap/verify` mit `test:true` gesendet, lokal gutgeschrieben, als „Testkauf (keine Zahlung)“ angezeigt. Klar getrennt von echten Käufen.
+- **Testmodus** (`IAP_TEST = !NATIVE`): nur im Web. Kauf wird simuliert (650 ms), an `/api/iap/verify` mit `test:true` gesendet, lokal gutgeschrieben, als „Testkauf (keine Zahlung)“ angezeigt. **Im App-Build ist der Shop aus** (kein Button, keine Testkäufe; die reinen Kauf-Skins Prisma und Galaxy werden nicht angezeigt).
 - **Echte Käufe**: brauchen Google-Play-Billing-Plugin + Produkte im Play Console bzw. StoreKit + App-Store-Produkte. Der Server prüft `/api/iap/verify`: Test → `ok`; ohne echte Zugangsdaten → `501 live_not_configured`; Produktliste fest verdrahtet; Testkäufe erhöhen nie den Umsatz (`iap_test` getrennt von `iap_count`/`iap_revenue_cents`).
 - Wiederherstellen-Button vorhanden (Testmodus: Hinweis; live: siehe oben).
 - Test: `node scripts/test-shop.mjs` → **12/12** (Preise, Kauf, Bundle, Skins, EN, keine JS-Fehler).
@@ -88,7 +88,7 @@ Shop (Produkte und Preise als Vorschlag, noch nicht freigegeben):
 
 ## 6. Offene Schritte (Eigentümer)
 
-1. Preise freigeben; echte AdMob-App-IDs + Einheiten in AdMob anlegen und in `strings.xml` / `ADMOB` eintragen.
+1. Optional: echte AdMob-App-ID + Einheiten anlegen und in `strings.xml` / `ADMOB` eintragen (`enabled: true`, `test: false`), Einwilligung anbinden. Preise freigeben, falls der Shop im App-Build aktiviert werden soll.
 2. Google-Play-Entwicklerkonto (25 USD einmalig), Produkte im Play Console, Billing-Plugin aktivieren, `IAP_LIVE` + Service Account für `/api/iap/verify`.
 3. Play Console: Data Safety, Content Rating, Store-Eintrag (`STORE.md`), App-Icon/Screenshots/Feature-Grafik, Datenschutz-URL, Support-URL.
 4. Mac/Xcode oder freigegebener macOS-CI-Lauf für iOS.

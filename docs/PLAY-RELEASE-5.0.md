@@ -18,10 +18,10 @@ Stand: 18. Dezember 2026. Nichts ist im Play Store eingereicht. Konto, Gebühr u
 Bauen (Git Bash):
 ```bash
 node tools/build-site.mjs
-cd mobile && npx cap sync android
+node tools/sync-android.mjs   # cap sync + entfernt site/downloads aus den App-Dateien (sonst steckt die APK in der APK)
 export JAVA_HOME="/c/Program Files/Microsoft/jdk-21.0.13.103-hotspot"
 export ANDROID_HOME="$HOME/android-dev/sdk"
-cd android && ./gradlew.bat assembleDebug assembleRelease bundleRelease --no-daemon
+cd mobile/android && ./gradlew.bat assembleDebug assembleRelease bundleRelease --no-daemon
 ```
 
 Hinweis: Der Upload-Schlüssel liegt nur lokal in `mobile/keystore/` (nicht im Git). Sicherung aufbewahren: Für jeden späteren Update braucht Play denselben Upload-Schlüssel.
@@ -36,7 +36,7 @@ Quellen: developer.android.com/google/play/requirements/target-sdk, support.goog
 | Geräteprüfung | Neue persönliche Konten: echtes Android-Telefon (Android 10+, nicht gerootet) über die Play-Console-App prüfen | offen |
 | App-Format | AAB (seit 2021 Pflicht für neue Apps) | erledigt |
 | Ziel-API | **API 36 (Android 16)** seit 31.08.2026 für neue Apps und Updates | erledigt (targetSdk 36) |
-| 16-KB-Seitengrößen | Ab 01.02.2027 Pflicht für Updates; gilt für 64-Bit-Geräte bei Apps mit API 35+ | prüfen mit `bundletool`/Play-Console-Warnung; Capacitor-WebView enthält wenig nativen Code |
+| 16-KB-Seitengrößen | Ab 01.02.2027 Pflicht für Updates; gilt für 64-Bit-Geräte bei Apps mit API 35+ | **erledigt (18.12.2026):** Die APK enthält keine nativen `.so`-Dateien; `zipalign -c -P 16 -v 4` meldet „Verification successful“. |
 | Geschlossener Test | Persönliche Konten nach 13.11.2023: **12 Tester, 14 Tage durchgehend angemeldet**, danach Produktionsantrag | offen; in Play Console einrichten |
 | Datensicherheit | Formular Pflicht (auch für geschlossene Tests) | Vorlage unten |
 | Altersfreigabe | IARC-Fragebogen im Play Console | erwartet USK 0 / PEGI 3 (Bestätigung durch IARC) |
@@ -45,8 +45,8 @@ Quellen: developer.android.com/google/play/requirements/target-sdk, support.goog
 | Icon | 512 × 512 px, 32-Bit-PNG mit Alpha, max. 1024 KB | `pwa/icons/icon-512.png` (512×512 RGBA) |
 | Feature-Grafik | 1024 × 500 px, JPEG oder 24-Bit-PNG ohne Alpha | `marketing/promo/feature-graphic-1024x500.png` (1024×500 RGB) |
 | Screenshots | mind. 2, je Seite 320–3840 px | 5 echte Aufnahmen, 1080×1920: `marketing/store/screenshots/01-menu.png` … `05-achievements.png` |
-| Werbung | Keine Testanzeigen in der Produktion | **vor** Produktion echte AdMob-IDs eintragen oder Werbung deaktivieren (siehe unten) |
-| In-App-Käufe | Play-Billing-Bibliothek und Produkte nötig | derzeit Testmodus ohne Zahlung (`IAP_TEST = true`) |
+| Werbung | Keine Testanzeigen in der Produktion | **erledigt:** Werbung im App-Build aus (`ADMOB.enabled = false`, keine Einheiten-IDs, AdMob wird nicht gestartet, keine Einwilligungsabfrage). Echte IDs später eintragen. |
+| In-App-Käufe | Play-Billing-Bibliothek und Produkte nötig | **erledigt:** im App-Build keine Testkäufe (`IAP_TEST = !NATIVE`); Shop-Button ausgeblendet, die 2 reinen Kauf-Skins (Prisma, Galaxy) ausgeblendet. Web behält den gekennzeichneten Testmodus. |
 
 ## 3. Store-Eintrag (fertig zum Einfügen)
 
@@ -76,14 +76,23 @@ Texte in 9 Sprachen: `STORE.md`. Grafiken: `marketing/store/screenshots/`, `mark
 2. App erstellen: Name, Sprache DE, Spiel, kostenlos.
 3. App-Content ausfüllen: Datenschutz, Datensicherheit, Altersfreigabe (IARC), Werbe-ID (Ja, nur mit Einwilligung), Zielfunktion/Zugriff (keine Sonderrechte).
 4. Store-Eintrag ausfüllen (Texte oben, 5 Screenshots, Feature-Grafik, Icon).
-5. **Vor dem Upload klären:** AdMob-App-ID und Anzeigen-Einheiten in `strings.xml` und `index.html` (`ADMOB`) eintragen oder `ADMOB`/Werbung in der App abschalten. Google verbietet Testanzeigen in veröffentlichten Apps. Ohne echte IDs bleibt nur: Werbung im Build deaktivieren.
-6. Geschlossenen Test anlegen (Track „Geschlossener Test“), Tester (mind. 12) einladen, AAB hochladen, Test starten.
-7. Nach 14 Tagen mit 12 durchgehend angemeldeten Testern: Produktionszugang beantragen.
-8. Danach Produktion starten.
+5. **Werbung:** Im Upload-Build ist Werbung aus (keine Testanzeigen). Erst wenn ein AdMob-Konto mit echten IDs da ist: echte App-ID in `mobile/android/app/src/main/res/values/strings.xml` (`admob_app_id`) und echte Einheiten in `index.html` (`ADMOB.rewarded`, `ADMOB.interstitial`, `enabled: true`, `test: false`) eintragen, Einwilligung (CMP/UMP) anbinden, neu bauen. Test-IDs (`3940256099942544…`) sind in der Produktion verboten.
+6. **Käufe:** Im Upload-Build gibt es keinen Shop (keine Testkäufe). Für echte Käufe: Play-Billing-Plugin, Produkte im Play Console, Service Account für `/api/iap/verify`, `IAP_ENABLED` aktivieren und `realPlugin` anbinden; dann neu bauen.
+7. Geschlossenen Test anlegen (Track „Geschlossener Test“), Tester (mind. 12) einladen, AAB hochladen, Test starten.
+8. Nach 14 Tagen mit 12 durchgehend angemeldeten Testern: Produktionszugang beantragen.
+9. Danach Produktion starten.
 
 ## 6. Was noch fehlt (Eigentümer)
 
 1. Google-Play-Entwicklerkonto (25 USD, Karte, Ausweis, Android-Handy).
-2. Entscheidung zu AdMob: echte App-ID + Einheiten (kostenlos in AdMob) – dann Einwilligung CMP/UMP; oder Werbung im Play-Build aus.
-3. Entscheidung zu echten In-App-Käufen: Play-Billing-Plugin + Produkte + Service Account für `/api/iap/verify`. Bis dahin bleibt der Shop im Testmodus (keine Zahlung).
-4. 12 Tester für den 14-tägigen geschlossenen Test.
+2. 12 Tester für den 14-tägigen geschlossenen Test.
+3. Optional später: AdMob-Konto mit echten IDs (Werbung ist im Build aus, App ist auch ohne Werbung einreichbar) und Play Billing (Shop ist im Build aus).
+
+## 7. Release-Build 18.12.2026 (ohne Testwerbung und Testkäufe)
+
+- `dist/ringflucht-5.0.0-release.aab` und `dist/ringflucht-5.0.0-release.apk` (jeweils ca. 20 MB), signiert mit dem Upload-Schlüssel (SHA-256 `320ea13e…f96bf9`).
+- Fehler gefunden und behoben: Durch `cap sync` landete `site/downloads/ringflucht.apk` in den App-Dateien (APK in der APK, ca. 40 MB, Cloudflare-Limit 25 MiB). Neues Tool `tools/sync-android.mjs` entfernt `downloads/` nach dem Sync.
+- Geändert in `index.html`: `ADMOB = { rewarded: '', interstitial: '', enabled: false, test: false }`, `IAP_TEST = !NATIVE`, `IAP_AVAILABLE`, AdMob-Listener nur bei aktiver Werbung, Kauf-Skins ohne Shop ausgeblendet.
+- Prüfungen: `apksigner verify` OK; `zipalign -c -P 16 -v 4` OK; keine `.so`-Dateien; AAB enthält keinen Test-ID-String; native Simulationstest 8/8; Web-Shop-Test 12/12.
+- Emulator Pixel 7/API 35 mit Release-APK: Menü lädt (Bestenliste sichtbar), kein Einwilligungsdialog, kein Shop-Button, Skins zeigen nur die 6 freispielbaren Farben. Nachweise: `marketing/screenshots/app-5/release-menu-no-ads-no-shop.jpg`, `release-skins-free-only.jpg`.
+- Hinweis: Die AdMob-Test-App-ID steht noch als `meta-data` in `AndroidManifest.xml`/`strings.xml`, damit das Google-Ads-SDK beim Start nicht abstürzt. Es werden keine Anzeigen angefragt. Vor Aktivierung echter Werbung ersetzen.

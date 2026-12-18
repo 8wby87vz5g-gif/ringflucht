@@ -309,6 +309,10 @@
   const str = k => store.get(k) || '';
   // Native shell (Android/iOS via Capacitor): haptic feedback + native lifecycle hooks.
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  // Store release safety: in the native app there are no test ads and no simulated purchases.
+  // Web keeps the clearly labelled demo/test mode. Real native purchases need a billing plugin.
+  const IAP_TEST = !NATIVE;
+  const IAP_AVAILABLE = IAP_TEST || !!(NATIVE && window.Capacitor.Plugins && (window.Capacitor.Plugins.CdvPurchase || window.Capacitor.Plugins.StoreKit));
   function vib(ms) {
     try {
       if (store.get('haptics') === '0') return;
@@ -461,7 +465,7 @@
     if (s.unlock.type === 'runs') return num('runs') >= s.unlock.v;
     return false;
   }
-  function currentSkin() { const id = str('skin'); return SKINS.find(s => s.id === id) || SKINS[0]; }
+  function currentSkin() { const id = str('skin'); const s = SKINS.find(x => x.id === id); if (s && s.unlock && s.unlock.type === 'owned' && !IAP_AVAILABLE) return SKINS[0]; return s || SKINS[0]; }
   function skinUnlockText(s) {
     if (!s.unlock) return '';
     if (s.unlock.type === 'owned') return L().shopPackSkins;
@@ -784,7 +788,7 @@
         setTimeout(() => {
           try {
             const AdMob = window.Capacitor.Plugins.AdMob;
-            AdMob.prepareInterstitial({ adId: ADMOB.interstitial, isTesting: true }).then(() => AdMob.showInterstitial()).catch(() => {});
+            AdMob.prepareInterstitial({ adId: ADMOB.interstitial, isTesting: ADMOB.test }).then(() => AdMob.showInterstitial()).catch(() => {});
           } catch (_) {}
         }, 900);
       }
@@ -1214,7 +1218,7 @@
   let admobReady = false;
   function initAdMob() {
     if (!hasAdMob() || admobReady) return; admobReady = true;
-    try { Promise.resolve(window.Capacitor.Plugins.AdMob.initialize({ initializeForTesting: true })).catch(() => {}); } catch (_) {}
+    try { Promise.resolve(window.Capacitor.Plugins.AdMob.initialize({ initializeForTesting: ADMOB.test })).catch(() => {}); } catch (_) {}
   }
   function loadAds() {
     if (hasAdMob() && adsAllowed() && !PORTAL) { initAdMob(); return; }
@@ -1239,7 +1243,7 @@
       (async () => {
         try {
           const AdMob = window.Capacitor.Plugins.AdMob;
-          await AdMob.prepareRewardVideoAd({ adId: ADMOB.rewarded, isTesting: true });
+          await AdMob.prepareRewardVideoAd({ adId: ADMOB.rewarded, isTesting: ADMOB.test });
           await AdMob.showRewardVideoAd();
           adBusy = false; reviveMsg.textContent = ''; doRevive();
         } catch (_) { adBusy = false; reviveMsg.textContent = L().reviveNoAd; updateReviveButton(); }
@@ -1310,6 +1314,7 @@
     const grid = $('skinGrid'); grid.innerHTML = '';
     const cur = currentSkin().id;
     for (const s of SKINS) {
+      if (s.unlock && s.unlock.type === 'owned' && !IAP_AVAILABLE) continue;
       const unlocked = skinUnlocked(s);
       const b = document.createElement('button');
       b.className = 'skin' + (s.id === cur ? ' sel' : '') + (unlocked ? '' : ' locked');
@@ -1382,10 +1387,11 @@
   consentNo.addEventListener('click', () => { consentNo.blur(); store.set('consent', 'no'); renderConsent(); updateReviveButton(); });
   adPrefs.addEventListener('click', () => { adPrefs.blur(); store.set('consent', ''); renderConsent(); if (adsAllowed()) loadAds(); updateReviveButton(); });
   // ---------- Shop & monetization (platform-dependent; test mode until store products exist) ----------
-  function hasAdMob() { return NATIVE && !!(window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob); }
+  function hasAdMob() { return NATIVE && ADMOB.enabled && !!(window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob); }
   const PLAT = NATIVE ? (window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'native') : (PORTAL ? 'portal' : 'web');
-  const ADMOB = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712', test: true }; // official Google test ad units
-  const IAP_TEST = true; // no real charges until store products and a billing plugin are configured
+  // Ads are OFF until real AdMob unit IDs exist. Put the real rewarded/interstitial unit IDs here
+  // and set enabled: true. Test ads are not allowed in store releases.
+  const ADMOB = { rewarded: '', interstitial: '', enabled: false, test: false };
   let nativeInterstitialRuns = 0;
   const SHOP = [
     { id: 'remove_ads', price: 2.99, ic: '🚫', name: { de: 'Werbung entfernen', en: 'Remove ads' }, desc: { de: 'Keine Werbeclips und keine „Zweite Chance“-Werbung mehr.', en: 'No ad clips and no “second chance” ads.' } },
@@ -1452,7 +1458,7 @@
   $('btnShop').addEventListener('click', () => { $('btnShop').blur(); openShop(); });
   $('shopClose').addEventListener('click', () => { $('shopClose').blur(); closePanel(); });
   $('shopRestore').addEventListener('click', restorePurchases);
-  show($('btnShop'), !PORTAL);
+  show($('btnShop'), !PORTAL && IAP_AVAILABLE);
 
   // ---------- PWA: installation hints, service worker, automatic updates ----------
   const isStandalone = () => { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (_) { return false; } };
@@ -1522,7 +1528,7 @@
     // Native install counter (once per device).
     if (!store.get('installedTracked')) { store.set('installedTracked', '1'); track('install', { p: (window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'android') === 'ios' ? 'ios' : 'android' }); }
   }
-  if (NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+  if (hasAdMob()) {
     try {
       const AdMob = window.Capacitor.Plugins.AdMob;
       AdMob.addListener('onRewarded', () => track('ad', { k: 'rewarded', p: PLAT }));
