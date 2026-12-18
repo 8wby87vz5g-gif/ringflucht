@@ -1,6 +1,6 @@
 # RINGFLUCHT – Geld verdienen: was schon fertig ist und was du noch tun musst
 
-Stand: Dezember 2026. Kurz und einfach.
+Stand: Dezember 2026. Kurz und einfach. Für den Marktstart siehe auch `MARKTSTART.md`.
 
 ## Was im Spiel schon eingebaut ist
 

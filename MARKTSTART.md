@@ -1,0 +1,105 @@
+# RINGFLUCHT – Marktstart in einfachen Schritten
+
+Stand: Dezember 2026. Kurz und einfach.
+
+## Was fertig ist
+
+- Spiel live: <https://8wby87vz5g-gif.github.io/ringflucht/>
+- Tages-Bestenliste läuft (Cloudflare Worker + D1)
+- Impressum und Datenschutz sind ausgefüllt
+- Werbung ist vorbereitet, aber aus (bis AdSense freigegeben ist)
+- Portal-ZIP: `dist/ringflucht-portal.zip`
+- Cover für itch.io: `marketing/cover-itch.png` (630 × 500)
+- Vorschaubild für geteilte Links: `marketing/og.jpg` (1200 × 630)
+
+Heute schon geändert für Portale:
+
+- Die Bestenliste erlaubt jetzt Anfragen von itch.io, CrazyGames und Poki (dort läuft das Spiel in einem Rahmen).
+- Der Teilen-Link zeigt auch auf Portalen auf die öffentliche Seite (`https://8wby87vz5g-gif.github.io/ringflucht/?s=…`), nicht auf die Portal-Adresse.
+- Die Spielseite hat Vorschau-Daten (Open Graph), damit Links bei WhatsApp, Discord und Co. ein Bild zeigen.
+
+## Schritt 1: itch.io (geht sofort, ca. 10 Minuten)
+
+1. Konto auf <https://itch.io> anlegen. Der Name wird Teil deiner Adresse, z. B. `muray-ai.itch.io`.
+2. Oben auf „Upload new project“ (oder „Create new project“).
+3. Titel: **RINGFLUCHT**
+4. „Project URL“: z. B. `ringflucht`
+5. „Kind of project“: **HTML**
+6. „Uploads“: Datei `dist/ringflucht-portal.zip` hochladen.
+   - Häkchen bei **„This file will be played in the browser“** setzen.
+7. „Embed options“ (erscheint nach dem Häkchen):
+   - Viewport: **1280 × 720**
+   - **Fullscreen button**: an
+   - **Mobile friendly**: an
+   - **Automatically start on page load**: aus
+   - Scrollbars: aus
+8. „Pricing“: **Name your own price** (Spieler können 0 € geben oder freiwillig Geld). Mindestpreis 0 €. Empfohlener Betrag: z. B. 2 €.
+9. „Short description“ (kurz, für die Übersicht):
+
+   > Ein Tippen. Zwei Seiten. Kein Ende. Drehe dich um die Ringe, finde die Lücke und überlebe so lange wie möglich. Jeden Tag eine neue Bestenliste.
+
+10. „Classification“:
+    - Genre: **Action**
+    - Tags: `arcade`, `action`, `2d`, `minimalist`, `neon`, `high-score`, `daily`, `touch`, `mobile`
+    - Inputs: **Mouse**, **Touch**, **Keyboard**
+    - Platform: **HTML5** (Browser)
+11. „Description“ (lang, kopieren):
+
+    > RINGFLUCHT ist ein Ein-Tipp-Spiel: Du kreist um die Mitte. Von außen kommen Ringe mit einer Lücke. Tippe links oder rechts, um die Lücke zu treffen. Die Ringe werden immer schneller und enger. Ein Fehler und die Runde ist vorbei.
+    >
+    > - **Tageslauf**: Alle spielen heute dieselben Ringe. Deine Zeit kommt automatisch in die Tages-Bestenliste. Schaffst du den ersten Platz?
+    > - **Freies Spiel**: Ohne Druck üben.
+    > - **Teilen**: Schick deine Zeit als Herausforderung an Freunde.
+    > - **Serie**: Spiel jeden Tag, um deine Serie zu halten.
+    > - **Sofort spielbar**: Kein Download, kein Konto, eine Runde dauert Sekunden.
+    >
+    > **Steuerung**: Tippe auf die linke oder rechte Bildschirmhälfte. Am Computer: ← → oder A D.
+    >
+    > **Tipp**: Bleib ruhig. Die Lücke ist immer da. Du musst nur rechtzeitig drehen.
+
+    Englisch (optional, darunter einfügen):
+
+    > RINGFLUCHT is a one-tap game: you orbit the center. Rings with a gap close in from the outside. Tap left or right to line up with the gap. The rings get faster and tighter. One mistake ends the run.
+    >
+    > - **Daily run**: everyone plays the same rings today. Your time goes straight to the daily leaderboard.
+    > - **Free play**: practice without pressure.
+    > - **Share**: send your time to friends as a challenge.
+    > - **Streak**: play every day to keep your streak.
+    > - **Instant**: no download, no account, a run takes seconds.
+    >
+    > **Controls**: tap the left or right half of the screen. On desktop: ← → or A D.
+
+12. „Cover image“: `marketing/cover-itch.png` hochladen.
+13. „Screenshots“: optional. Mach 2–4 Bilder vom Handy oder PC (Menü, Spielszene, Bestenliste) und lade sie hoch.
+14. Sichtbarkeit: **Public**. Speichern und veröffentlichen.
+15. Teste die Seite danach selbst im Browser: Menü, Tageslauf, Bestenliste, Teilen-Knopf.
+
+Hinweis: Auf itch.io kannst du später jederzeit Texte ändern, Bilder tauschen und den Preis anpassen.
+
+## Schritt 2: Erste Spieler (kostenlos)
+
+- Schick den Link an Freunde, Familie und in passende Gruppen (z. B. Discord, Reddit, WhatsApp).
+- Teilen-Text im Spiel erzeugt einen Herausforderungs-Link mit deiner Zeit.
+- Der Tageslauf ist der Grund, jeden Tag wiederzukommen. Zeig die Tages-Bestenliste.
+
+## Schritt 3: Einnahmen (AdSense + H5 Games Ads)
+
+Anleitung steht in `MONETARISIERUNG.md`. Kurz:
+
+1. AdSense-Konto mit `luedeckemurat@gmail.com` anlegen, Seite anmelden.
+2. H5 Games Ads beantragen: <https://adsense.google.com/start/h5-beta/>
+3. Publisher-ID (`ca-pub-…`) in `index.html` bei `ADS` eintragen.
+4. Vorher: Google verlangt meist eine eigene Domain mit etwas Inhalt. Eine einzelne Seite auf `github.io` wird oft abgelehnt. Eine eigene Domain (z. B. `ringflucht.de`) und eine kleine Startseite machen die Freigabe wahrscheinlicher.
+
+## Schritt 4: Mehr Reichweite (CrazyGames, Poki)
+
+- **CrazyGames**: „Basic Launch“ über <https://docs.crazygames.com> ist ohne Einnahmen und ohne Pflicht-SDK möglich. Für Geld braucht man „Full Launch“ mit der CrazyGames-SDK. Dann AdSense im Spiel entfernen.
+- **Poki**: Bewerbung über <https://developers.poki.com>. Verlangt meist Web-Exklusivität. Bedingungen genau lesen.
+- Sag Bescheid, wenn du dich für ein Portal entscheidest. Dann baue ich die nötige SDK ein.
+
+## Was ich von dir brauche
+
+1. **itch.io-Konto** (oder sag mir, wenn du es angelegt hast). Ich kann den Upload nicht für dich machen, weil ich kein Konto bei itch.io habe.
+2. **Entscheidung zum Preis**: nur kostenlos, oder „Name your own price“?
+3. **AdSense + H5 Games Ads** beantragen (braucht dein Google-Konto).
+4. Später: eigene Domain kaufen (optional, aber gut für AdSense).

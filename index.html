@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04060d">
 <meta name="description" content="RINGFLUCHT – Ein Tippen, zwei Seiten. Überlebe die Ringe so lange wie möglich.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RINGFLUCHT">
+<meta property="og:description" content="Ein Tippen. Zwei Seiten. Kein Ende. Überlebe die Ringe so lange wie möglich.">
+<meta property="og:url" content="https://8wby87vz5g-gif.github.io/ringflucht/">
+<meta property="og:image" content="https://8wby87vz5g-gif.github.io/ringflucht/marketing/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <title>RINGFLUCHT</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -142,6 +148,13 @@
   const statsEl = $('stats'), challengeEl = $('challenge');
   const nameInput = $('nameInput'), boardEl = $('board'), boardList = $('boardList'), boardNote = $('boardNote'), lbMine = $('lbMine'), lbRetry = $('lbRetry');
   const API = 'https://ringflucht-api.luedeckemurat.workers.dev';
+  // Base URL for share links. On portals (itch.io, CrazyGames, Poki) the game runs in an iframe, so use the public page instead.
+  const PUBLIC_URL = 'https://8wby87vz5g-gif.github.io/ringflucht/';
+  function shareBase() {
+    const h = (location.hostname || '').toLowerCase();
+    if (location.protocol === 'https:' && !/(^|\.)(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io)$/.test(h)) return location.origin + location.pathname;
+    return PUBLIC_URL;
+  }
   // Google H5 Games Ads (AdSense). Put your publisher ID here (e.g. 'ca-pub-1234567890123456') to turn ads on. Empty = ads off.
   const ADS = { client: '', test: false, frequencyHint: '30s' };
   const consentEl = $('consent'), consentYes = $('consentYes'), consentNo = $('consentNo'), adPrefs = $('adPrefs');
@@ -398,7 +411,7 @@
   $('btnShare').addEventListener('click', async () => {
     const label = mode === 'daily' ? 'RINGFLUCHT Tageslauf ' + dateStr() : 'RINGFLUCHT Freies Spiel';
     const txt = label + ': ' + fmt(t) + ' s überlebt! Schaffst du mehr?';
-    const url = location.href.split('?')[0].split('#')[0] + '?s=' + round1(t);
+    const url = shareBase().split('?')[0].split('#')[0] + '?s=' + round1(t);
     try {
       if (navigator.share) { await navigator.share({ title: 'RINGFLUCHT', text: txt, url }); return; }
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt + ' ' + url); toast('Text kopiert – jetzt teilen!'); return; }

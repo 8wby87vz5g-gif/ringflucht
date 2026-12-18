@@ -11,7 +11,10 @@ const MAX_PER_IP_PER_DAY = 80;
 
 function originAllowed(o) {
   if (!o) return false;
-  return o === 'https://8wby87vz5g-gif.github.io' || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+  if (o === 'https://8wby87vz5g-gif.github.io') return true;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return true;
+  // Game portals that embed the game in an iframe.
+  return /^https:\/\/([a-z0-9-]+\.)?(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io)$/.test(o);
 }
 
 function corsHeaders(o) {
