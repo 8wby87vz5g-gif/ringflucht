@@ -7,6 +7,7 @@
     "domain": "https://ringflucht.muray-d.de/",
     "githubPages": "https://8wby87vz5g-gif.github.io/ringflucht/",
     "itchio": "https://ringflucht.itch.io/ringflucht",
+    "itchioDonate": "https://ringflucht.itch.io/ringflucht/donate",
     "support": "https://ringflucht.muray-d.de/support",
     "api": "https://ringflucht-api.luedeckemurat.workers.dev",
     "stats": "https://ringflucht-api.luedeckemurat.workers.dev/api/stats"
@@ -40,7 +41,14 @@
     "native": "AdMob test ad units via @capacitor-community/admob 7.2.0, consent dialog, no ads during a run",
     "shop": ["remove_ads 2.99", "skins_neon 1.99", "skins_galaxy 2.99", "fx_gold 2.99", "starter 4.99"],
     "iapMode": "test mode only; server /api/iap/verify returns ok for test:true and 501 live_not_configured without store credentials",
-    "shopTests": "12/12"
+    "shopTests": "12/12",
+    "itchio": {
+      "pricing": "name your own price, minimum 0 EUR, suggested 2.99 EUR",
+      "payoutMode": "direct to seller, currency EUR",
+      "paypal": "connected (merchant id RY536Y7LFNEYQ)",
+      "donateButton": "live on game page (Unterstuetze dieses Spiel)",
+      "donationsReceivedEur": 0
+    }
   },
   "revenue": {
     "adRevenueEur": 0,
@@ -63,6 +71,7 @@
     "Owner: Play Console data safety, content rating, store listing (STORE.md)",
     "iOS build needs a Mac with Xcode or approved free GitHub Actions macOS run",
     "Owner login at CrazyGames / GameDistribution / GamePix / Y8, then submit portal packages",
+    "itch.io donations: done (PayPal connected, donate page live); optional: tax info in itch.io settings",
     "In-game languages: DE/EN live; 7 more languages prepared in STORE.md only",
     "Trailer and store screenshots in Play format; feature graphic 1024x500"
   ]

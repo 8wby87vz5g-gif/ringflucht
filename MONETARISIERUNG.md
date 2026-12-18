@@ -14,7 +14,7 @@ Stand: 18. Dezember 2026. Kurz und einfach. Für den Marktstart siehe auch `MARK
 
 - Werbung ist weiterhin aus (`ADS.client` ist leer). Ohne Publisher-ID wird kein Werbe-Skript geladen, kein Werbefenster gezeigt und der „Zweite Chance“-Knopf bleibt verborgen.
 - Portal-Builds mit SDK-Werbung sind fertig: CrazyGames (SDK v3 inkl. `muteAudio`, Gameplay-Events, Rewarded- und Midgame-Ads), GameDistribution, GamePix, Y8. Auf Portalen erscheint kein AdSense.
-- itch.io: Das Konto „Ringflucht“ ist im Chrome des Nutzers angemeldet. Unter Kontoeinstellungen → HERAUSGEBER → „Los geht's“ muss zuerst die Herausgeber-Vereinbarung (Nutzungsbedingungen) akzeptiert und danach die Auszahlung (Steuerdaten, Bank/PayPal) eingerichtet werden. Das ist eine rechtlich verbindliche persönliche Angabe und wurde deshalb nicht automatisch bestätigt.
+- itch.io: Spenden sind eingerichtet. Preis „Name your own price“ mit Mindestpreis 0 € und Vorschlag 2,99 €. Auszahlungsmodus „Direkt zu Ihnen“, Währung EUR, PayPal verbunden (Händler-ID RY536Y7LFNEYQ). Die Spielseite zeigt „Unterstütze dieses Spiel“ → https://ringflucht.itch.io/ringflucht/donate (Betrag 2,99 € vorausgefüllt, „Pay with PayPal“). Noch keine Spenden eingegangen.
 - CrazyGames: Das Entwicklerportal ist im Chrome nicht angemeldet. Registrierung/Anmeldung (E-Mail oder Google) und Einreichung von `dist/portals/ringflucht-crazygames.zip` sind der nächste persönliche Schritt. Erfahrungsgemäß startet das Spiel zuerst in „Basic Launch“ (keine Einnahmen), danach „Full Launch“ mit Werbeeinnahmen.
 - AdSense/H5 Games Ads: kein Konto angemeldet, keine Publisher-ID vorhanden. Freigabe ist ein persönlicher Antrag.
 
@@ -76,7 +76,7 @@ Dafür braucht man ein Stripe-Konto und einen kleinen Server-Teil (Bezahlung pr�
 
 ## Stand 18.12.2026
 
-- Tatsächliche Einnahmen: **0 €** über alle Kanäle (keine Werbung aktiv, keine Verkäufe, keine Auszahlung eingerichtet).
-- itch.io-Auszahlung: `https://itch.io/dashboard/payouts` – aktuell Modus „Direkt an Sie“. Optionen: PayPal verbinden oder Payoneer verbinden (beide mit Anmeldung durch den Eigentümer). Für „Collected by itch.io“ später: Steuer-Interview und Auszahlung ab 5 USD, Bearbeitung 7–14 Tage.
+- Tatsächliche Einnahmen: **0 €** über alle Kanäle (keine Werbung aktiv, keine Verkäufe, noch keine Spenden).
+- itch.io-Auszahlung: eingerichtet – Modus „Direkt zu Ihnen“, Währung EUR, PayPal verbunden. Spenden-Seite: https://ringflucht.itch.io/ringflucht/donate. Offen (freiwillig): Steuerinformationen in den itch.io-Einstellungen.
 - AdSense/H5 Games Ads: Publisher-ID fehlt weiterhin; Antrag nur mit Google-Konto des Eigentümers möglich. Keine Ausgaben.
 - Echte Reichweitenzahlen: `GET /api/stats` (aktuell nur eigene Aufrufe/Tests, keine echten Besucherzahlen).

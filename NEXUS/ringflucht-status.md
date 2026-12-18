@@ -12,7 +12,7 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 |---|---|---|
 | Eigene Domain (Cloudflare Worker `ringflucht-web`) | https://ringflucht.muray-d.de/ | live |
 | GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live |
-| itch.io | https://ringflucht.itch.io/ringflucht | live, Stand 18.12.2026 (neues ZIP, 5 Screenshots) |
+| itch.io | https://ringflucht.itch.io/ringflucht | live, Stand 18.12.2026 (neues ZIP, 5 Screenshots, Spenden eingerichtet) |
 | CrazyGames | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
 | GameDistribution | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
 | GamePix | my.gamepix.com | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
@@ -28,7 +28,7 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 - Erfasst: Besucher (views), Spielstarts, abgeschlossene Runden, Summe der Spieldauer (Ø pro Runde), Teilen-Klicks, eindeutige Besucher, wiederkehrende Besucher (anonyme lokale Kennung, serverseitig gehasht), keine IP-Speicherung für die Zählung.
 - Abruf: `GET /api/stats` (heute + gesamt).
 - Herkunft der Besucher: **nicht erfasst** (kein Referrer-Tracking eingebaut).
-- Werbeeinnahmen: 0 € (keine Anzeige aktiv). Spenden: 0 € (itch.io-Auszahlung nicht eingerichtet).
+- Werbeeinnahmen: 0 € (keine Anzeige aktiv). Spenden: 0 € (Spenden auf itch.io eingerichtet: „$0 or donate“, Vorschlag 2,99 €, Mindestpreis 0 €, PayPal verbunden; noch keine Spenden eingegangen).
 - Aktuelle echte Zahlen: siehe `GET /api/stats` (werden nicht geschätzt).
 
 ## Sicherheit (P6)
@@ -44,7 +44,7 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 ## Offene Aufgaben
 1. Anmeldung Portal-Konten (CrazyGames, GameDistribution, GamePix, Y8) durch den Eigentümer; danach Einreichung.
 2. Y8 App-ID/Game-ID eintragen und Paket neu bauen.
-3. itch.io-Auszahlung einrichten (PayPal oder Payoneer).
+3. itch.io-Auszahlung: erledigt (Auszahlungsmodus „Direkt zu Ihnen“, Währung EUR, PayPal verbunden; Händler-ID RY536Y7LFNEYQ).
 4. AdSense-Anmeldung für ringflucht.muray-d.de und H5-Games-Ads-Antrag; Publisher-ID eintragen; CMP/Einwilligung prüfen lassen.
 5. Videos freigeben und auf TikTok/Instagram/YouTube-Shorts posten.
 6. Optional: Herkunft der Besucher (Referrer) ergänzen.

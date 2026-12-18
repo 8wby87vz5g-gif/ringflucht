@@ -26,7 +26,7 @@ Stand: 18. Dezember 2026. Kurz und einfach.
 - Spiel live: <https://8wby87vz5g-gif.github.io/ringflucht/>
 - **Auf itch.io veröffentlicht**: <https://ringflucht.itch.io/ringflucht>
 - itch.io-Seite: Titel, kurze und lange Beschreibung (DE/EN), Genre Action, 9 Tags, Cover-Bild, AI-Hinweis. Eingebettet im Browser mit 1280 × 720, Vollbild-Knopf und Handy-Unterstützung.
-- Preis auf itch.io: „$0 or donate“ (Spieler können freiwillig zahlen). **Hinweis:** Auf itch.io muss unter Konto-Einstellungen noch die Auszahlung eingerichtet werden, damit Spenden ankommen. Ohne das ist das Spiel trotzdem kostenlos spielbar.
+- Preis auf itch.io: „Name your own price“ mit Mindestpreis 0 € und Vorschlag 2,99 €. Spenden sind eingerichtet (PayPal verbunden, Auszahlungsmodus „Direkt zu Ihnen“, Währung EUR). Die Spielseite zeigt „Unterstütze dieses Spiel“ → https://ringflucht.itch.io/ringflucht/donate.
 - Noch offen: Screenshots auf itch.io (2–4 echte Bilder vom Spiel).
 - Tages-Bestenliste läuft (Cloudflare Worker + D1)
 - Impressum und Datenschutz sind ausgefüllt
