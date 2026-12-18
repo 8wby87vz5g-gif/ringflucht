@@ -20,7 +20,8 @@
 </script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body { margin: 0; height: 100%; background: #04060d; overflow: hidden; overscroll-behavior: none; }
+  html, body { margin: 0; height: 100%; background: #04060d; overflow: hidden; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+  input { -webkit-user-select: text; user-select: text; }
   body { font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #eef2ff; user-select: none; -webkit-user-select: none; }
   #c { position: fixed; inset: 0; display: block; touch-action: none; }
   .hidden { display: none !important; }
@@ -424,13 +425,14 @@
 
   // ---------- Sound ----------
   let ac = null, muted = str('mute') === '1';
+  const portalMuted = () => !!(PORTAL && typeof PORTAL.audioMuted === 'function' && PORTAL.audioMuted());
   function audio() {
     if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { ac = null; } }
     if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (_) {} }
     return ac;
   }
   function tone(freq, dur, type = 'sine', vol = 0.15, slideTo, delay = 0) {
-    if (muted) return;
+    if (muted || portalMuted()) return;
     const a = audio(); if (!a) return;
     try {
       const t0 = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
@@ -443,7 +445,7 @@
     } catch (_) {}
   }
   const muteBtn = $('mute');
-  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', L().sound + ': ' + (muted ? L().off : L().on)); }
+  function renderMute() { const m = muted || portalMuted(); muteBtn.textContent = m ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', L().sound + ': ' + (m ? L().off : L().on)); }
   muteBtn.addEventListener('click', () => { muted = !muted; store.set('mute', muted ? '1' : '0'); renderMute(); renderSettings(); if (!muted) { audio(); tone(600, .08, 'triangle', .12); } });
 
   // ---------- Canvas ----------

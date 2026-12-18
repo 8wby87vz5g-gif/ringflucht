@@ -2,6 +2,14 @@
 
 Stand: Dezember 2026. Kurz und einfach. Für den Marktstart siehe auch `MARKTSTART.md`.
 
+## Stand 18.12.2026
+
+- Werbung ist weiterhin aus (`ADS.client` ist leer). Ohne Publisher-ID wird kein Werbe-Skript geladen, kein Werbefenster gezeigt und der „Zweite Chance“-Knopf bleibt verborgen.
+- Portal-Builds mit SDK-Werbung sind fertig: CrazyGames (SDK v3 inkl. `muteAudio`, Gameplay-Events, Rewarded- und Midgame-Ads), GameDistribution, GamePix, Y8. Auf Portalen erscheint kein AdSense.
+- itch.io: Das Konto „Ringflucht“ ist im Chrome des Nutzers angemeldet. Unter Kontoeinstellungen → HERAUSGEBER → „Los geht's“ muss zuerst die Herausgeber-Vereinbarung (Nutzungsbedingungen) akzeptiert und danach die Auszahlung (Steuerdaten, Bank/PayPal) eingerichtet werden. Das ist eine rechtlich verbindliche persönliche Angabe und wurde deshalb nicht automatisch bestätigt.
+- CrazyGames: Das Entwicklerportal ist im Chrome nicht angemeldet. Registrierung/Anmeldung (E-Mail oder Google) und Einreichung von `dist/portals/ringflucht-crazygames.zip` sind der nächste persönliche Schritt. Erfahrungsgemäß startet das Spiel zuerst in „Basic Launch“ (keine Einnahmen), danach „Full Launch“ mit Werbeeinnahmen.
+- AdSense/H5 Games Ads: kein Konto angemeldet, keine Publisher-ID vorhanden. Freigabe ist ein persönlicher Antrag.
+
 ## Was im Spiel schon eingebaut ist
 
 - **Belohnte Werbung „Zweite Chance“**: Nach dem Tod kann der Spieler einmal pro Runde einen Werbeclip ansehen und weiterspielen. Die Tageslauf-Zeit wird erst gesendet, wenn die Runde wirklich endet.

@@ -2,6 +2,16 @@
 
 Stand: Dezember 2026. Kurz und einfach.
 
+## Stand nach Browserless-Entfernung (18.12.2026)
+
+- Browserless ist vollständig entfernt: keine `BROWSERLESS_TOKEN`-Variable, kein Cloud-Skript, keine Token-Doku. `.gitignore` schützt `.env*` weiter.
+- Browsertests laufen lokal mit Playwright und dem installierten Chrome: `npm run test:browser` (Desktop 1440×900, Smartphone 390×844 mit Touch, dazu alle Portal-Pakete ohne SDK). Letzter Lauf: 119 Prüfungen bestanden, 0 Fehler.
+- `scripts/session-check.mjs` prüft Anmeldungen im Chrome-Profil. Chrome sperrt die Cookie-Datei, solange es läuft; deshalb werden geschützte Seiten über das laufende Chrome-Fenster bedient.
+- Hauptdomain ist live: <https://ringflucht.muray-d.de/> (Cloudflare Worker mit Assets, `site/`), Bestenlisten-API: `https://ringflucht-api.luedeckemurat.workers.dev`. GitHub Pages bleibt erreichbar.
+- Portal-Pakete: `dist/portals/ringflucht-crazygames.zip`, `-gamedistribution.zip`, `-gamepix.zip`, `-y8.zip`, `-itch.zip`; `dist/ringflucht-portal.zip` ist das itch-Paket. Neu: CrazyGames-SDK wird vor dem Spiel geladen, `muteAudio` der SDK wird beachtet, Lade- und Gameplay-Events werden gesendet, `user-select` ist gesperrt.
+- Screenshots für Portale: `marketing/screenshots/01-menu-desktop.png` bis `06-gameplay-mobile.png` (1280×720 und Handy-Hochformat).
+- Offen und nur persönlich machbar: Auszahlung auf itch.io (Nutzungsbedingungen für Herausgeber akzeptieren, Steuer- und Auszahlungsdaten eingeben), CrazyGames-Konto anlegen/anmelden und Spiel einreichen, AdSense/H5 Games Ads beantragen.
+
 ## Was fertig ist
 
 - Spiel live: <https://8wby87vz5g-gif.github.io/ringflucht/>

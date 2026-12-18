@@ -155,7 +155,9 @@ async function testView(browser, spec) {
   ok(overT > 0, `${name}: game over shows final time`, overT);
   let scResp = await scorePromise;
   if (scResp && scResp.status() === 429) {
-    // Anti-cheat rate limit (10 s between scores per IP): retry with the built-in button.
+    // Anti-cheat rate limit (10 s between scores per IP): wait for the retry window, then use the built-in button.
+    const j = await scResp.json().catch(() => ({}));
+    await page.waitForTimeout(((Number(j.retry) || 10) + 1) * 1000);
     const retryResp = page.waitForResponse(r => r.url().includes('/api/score'), { timeout: 20000 });
     await page.waitForSelector('#lbRetry:not(.hidden)', { timeout: 5000 });
     await page.click('#lbRetry');

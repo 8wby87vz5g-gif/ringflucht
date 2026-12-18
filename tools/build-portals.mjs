@@ -18,10 +18,12 @@ const COMMON = `
 const ADAPTERS = {
   'crazygames': {
     hideExternalLinks: true,
+    sdk: 'https://sdk.crazygames.com/crazygames-sdk-v3.js',
     code: `(function(){${COMMON}
   var sdk=null, ready=false, started=false;
   function init(){ sdk=(window.CrazyGames&&window.CrazyGames.SDK)||null; if(sdk&&sdk.init){ sdk.init().then(function(){ready=true}).catch(function(){}); } }
   loadScript('https://sdk.crazygames.com/crazygames-sdk-v3.js', function(){ return !!(window.CrazyGames&&window.CrazyGames.SDK); }).then(init);
+  function sdkMuted(){ try{ return !!(sdk&&sdk.game&&sdk.game.settings&&sdk.game.settings.muteAudio); }catch(e){ return false; } }
   function ad(type, name){ return new Promise(function(resolve){
     if(!sdk||!sdk.ad||!ready) return resolve(false);
     var done=false; function fin(v){ if(!done){done=true; resolve(v);} }
@@ -29,6 +31,7 @@ const ADAPTERS = {
     setTimeout(function(){ if(!done && type!=='rewarded') fin(true); }, 12000);
   }); }
   window.RingfluchtPortal={ hideExternalLinks:true,
+    audioMuted:sdkMuted,
     loadingDone:function(){ safe(function(){ sdk&&sdk.game&&sdk.game.loadingStop&&sdk.game.loadingStop(); }); },
     gameplayStart:function(){ if(started) return; started=true; safe(function(){ sdk&&sdk.game&&sdk.game.loadingStart&&sdk.game.loadingStart(); sdk&&sdk.game&&sdk.game.loadingStop&&sdk.game.loadingStop(); }); safe(function(){ sdk&&sdk.game&&sdk.game.gameplayStart&&sdk.game.gameplayStart(); }); },
     gameplayEnd:function(){ safe(function(){ sdk&&sdk.game&&sdk.game.gameplayStop&&sdk.game.gameplayStop(); }); },
@@ -98,11 +101,14 @@ const OUT = path.join(ROOT, 'dist', 'portals');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 
-function buildVariant(name, adapterCode) {
+function buildVariant(name, adapter) {
   const dir = path.join(OUT, name);
   fs.mkdirSync(dir, { recursive: true });
   let out = html;
-  if (adapterCode) out = out.replace(mainTag, '<script>' + adapterCode + '</script>\n' + mainTag);
+  if (adapter) {
+    const sdkTag = adapter.sdk ? '<script src="' + adapter.sdk + '"></script>\n' : '';
+    out = out.replace(mainTag, sdkTag + '<script>' + adapter.code + '</script>\n' + mainTag);
+  }
   fs.writeFileSync(path.join(dir, 'index.html'), out);
   for (const f of ['impressum.html', 'datenschutz.html']) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   const zip = path.join(OUT, 'ringflucht-' + name + '.zip');
@@ -112,7 +118,7 @@ function buildVariant(name, adapterCode) {
   return zip;
 }
 
-for (const [name, a] of Object.entries(ADAPTERS)) buildVariant(name, a.code);
+for (const [name, a] of Object.entries(ADAPTERS)) buildVariant(name, a);
 // itch.io / GitHub Pages base package (no portal SDK, own AdSense slot)
 buildVariant('itch', null);
 // keep the existing top-level portal zip in sync
