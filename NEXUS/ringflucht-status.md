@@ -13,7 +13,7 @@ Stand: 18. Dezember 2026. Nur tatsächliche Daten. Import-bereit (NEXUS war in d
 |---|---|---|
 | Eigene Domain (Cloudflare Worker `ringflucht-web`, statische Dateien) | https://ringflucht.muray-d.de/ | live, HTTPS 200 |
 | GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live |
-| itch.io | https://ringflucht.itch.io/ringflucht | live (alter Stand; Update offen) |
+| itch.io | https://ringflucht.itch.io/ringflucht | live, aktualisiert am 18.12.2026 (neues ZIP 24 KB + 5 Screenshots) |
 | CrazyGames | – | Paket fertig, nicht eingereicht |
 | GameDistribution | – | Paket fertig, nicht eingereicht |
 | GamePix | – | Paket fertig, nicht eingereicht |
@@ -52,7 +52,7 @@ Stand: 18. Dezember 2026. Nur tatsächliche Daten. Import-bereit (NEXUS war in d
 - Screenshots: 6 echte Aufnahmen der Live-Seite erstellt und gesichtet.
 
 ## Offene Aufgaben
-1. itch.io: neues ZIP `dist/ringflucht-itch.zip` hochladen, Screenshots hochladen, Auszahlung einrichten.
+1. itch.io: Auszahlung einrichten (Seite meldet weiterhin „You don't have payment configured“). ZIP und Screenshots sind erledigt.
 2. AdSense + H5 Games Ads beantragen (Domain ringflucht.muray-d.de ist jetzt da); Publisher-ID eintragen.
 3. Portal-Konten anlegen und Pakete einreichen (CrazyGames zuerst).
 4. 10 Gameplay-Videos aufnehmen (Skripte in `MARKETINGPAKET.md`).
@@ -61,6 +61,5 @@ Stand: 18. Dezember 2026. Nur tatsächliche Daten. Import-bereit (NEXUS war in d
 7. Optional: „Werbung entfernen“/Premium-Skins im Stripe-Testmodus (braucht Stripe-Konto/Testschlüssel).
 
 ## Nächste Entscheidungen
-- Soll ich die itch.io-Aktualisierung im angemeldeten Browser machen?
 - Soll Cloudflare Web Analytics eingebaut werden (kostenlos, datenschutzfreundlich)?
 - Welches Portal zuerst: CrazyGames (Basic Launch) oder GameDistribution?

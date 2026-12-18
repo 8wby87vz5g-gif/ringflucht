@@ -17,7 +17,7 @@
   "publications": {
     "ringflucht.muray-d.de": "live",
     "githubPages": "live",
-    "itchio": "live (old build; update pending)",
+    "itchio": "live; updated 2026-12-18 with new ZIP and 5 screenshots; payout not configured",
     "crazygames": "package ready, not submitted",
     "gamedistribution": "package ready, not submitted",
     "gamepix": "package ready, not submitted",
@@ -44,7 +44,7 @@
     "Docs MARKTSTART.md / MONETARISIERUNG.md partly describe old URL"
   ],
   "openTasks": [
-    "itch.io: upload dist/ringflucht-itch.zip and screenshots, set payout",
+    "itch.io: set payout (ZIP and screenshots done)",
     "AdSense + H5 Games Ads application, set ADS.client",
     "Create portal accounts and submit packages (CrazyGames first)",
     "Record 10 gameplay videos (scripts ready)",
