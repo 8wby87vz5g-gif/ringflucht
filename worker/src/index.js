@@ -28,6 +28,14 @@ const MIN_SESSION_GAP_MS = 800;
 const MAX_SESSIONS_PER_IP_PER_DAY = 400;
 const SESSION_MAX_AGE_MS = 3 * 3600 * 1000;
 const ELAPSED_TOLERANCE_MS = 2500;
+// Shop products (prices in euro cents). Must match the SHOP list in index.html.
+const PRODUCTS = {
+  remove_ads: { cents: 299 },
+  skins_neon: { cents: 199 },
+  skins_galaxy: { cents: 299 },
+  fx_gold: { cents: 299 },
+  starter: { cents: 499 }
+};
 const TIME_MATCH_TOLERANCE = 0.5;
 const MAX_EVENTS_PER_IP_PER_DAY = 400;
 
@@ -285,10 +293,57 @@ export default {
           if (vhash) await env.DB.prepare('UPDATE visitors SET runs = runs + 1 WHERE vhash = ?1').bind(vhash).run();
         } else if (ev === 'share') {
           await addMetric(env, day, 'shares', 1);
+        } else if (ev === 'install') {
+          // PWA install or native app first start (anonymous counter).
+          await addMetric(env, day, 'installs', 1);
+          const p = ['android', 'ios', 'web'].includes(body.p) ? body.p : 'web';
+          await addMetric(env, day, 'install_' + p, 1);
+        } else if (ev === 'ad') {
+          // Ad impression counter. kind: rewarded | interstitial. No revenue is stored here.
+          const k = ['rewarded', 'interstitial'].includes(body.k) ? body.k : 'interstitial';
+          await addMetric(env, day, 'ad_impressions', 1);
+          await addMetric(env, day, 'ad_' + k, 1);
+          const p = ['android', 'ios', 'web', 'portal'].includes(body.p) ? body.p : 'web';
+          await addMetric(env, day, 'ad_' + p, 1);
+        } else if (ev === 'iap') {
+          // In-app purchase counter. Test purchases are counted separately and never as revenue.
+          const prod = PRODUCTS[body.product] ? body.product : 'unknown';
+          if (body.test) {
+            await addMetric(env, day, 'iap_test', 1);
+          } else {
+            await addMetric(env, day, 'iap_count', 1);
+            await addMetric(env, day, 'iap_' + prod, 1);
+            await addMetric(env, day, 'iap_revenue_cents', PRODUCTS[prod].cents);
+          }
+        } else if (ev === 'err') {
+          // Client crash / JS error counter (no stack trace, no personal data).
+          await addMetric(env, day, 'errors', 1);
+          const where = String(body.w || '').replace(/[^a-z0-9_.:-]/gi, '').slice(0, 40);
+          if (where) await addMetric(env, day, 'err_' + where, 1);
         } else {
           return json({ error: 'event' }, 400, o);
         }
         return json({ ok: true }, 202, o);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/iap/verify') {
+        // Server-side purchase verification.
+        // Test mode (test: true) only confirms the flow and never grants a real entitlement or revenue.
+        // Live verification needs store credentials (Google Play service account / App Store key) and is
+        // intentionally rejected until they are configured.
+        let body;
+        try { body = await request.json(); } catch (_) { return json({ error: 'json' }, 400, o); }
+        if (!body || typeof body !== 'object') return json({ error: 'body' }, 400, o);
+        const prod = PRODUCTS[body.product];
+        if (!prod) return json({ ok: false, error: 'product' }, 400, o);
+        if (body.test === true) return json({ ok: true, test: true, product: body.product, priceCents: prod.cents }, 200, o);
+        const liveReady = (env.IAP_LIVE === '1') && (env.GOOGLE_PLAY_SERVICE_ACCOUNT || env.APPLE_ISSUER_ID);
+        if (!liveReady) return json({ ok: false, error: 'live_not_configured' }, 501, o);
+        const platform = body.platform === 'ios' ? 'ios' : 'android';
+        const receipt = typeof body.receipt === 'string' ? body.receipt.slice(0, 4096) : '';
+        if (!receipt) return json({ ok: false, error: 'receipt' }, 400, o);
+        // Live store check is implemented when credentials exist (see docs/MOBILE.md).
+        return json({ ok: false, error: 'live_verifier_missing' }, 501, o);
       }
 
       if (request.method === 'GET' && url.pathname === '/api/stats') {
@@ -298,8 +353,14 @@ export default {
         const total = await env.DB.prepare('SELECT metric, SUM(value) AS value FROM metrics GROUP BY metric').all();
         const vis = await env.DB.prepare('SELECT COUNT(*) AS visitors, SUM(CASE WHEN days >= 2 THEN 1 ELSE 0 END) AS ret, SUM(CASE WHEN runs > 0 THEN 1 ELSE 0 END) AS players FROM visitors').first();
         const toObj = rows => { const r = {}; for (const x of (rows || [])) r[x.metric] = x.value; return r; };
-        const mk = (o) => ({ views: o.views || 0, starts: o.starts || 0, runs: o.runs || 0, shares: o.shares || 0, runSeconds: Math.round((o.run_seconds || 0) * 10) / 10, avgRunSeconds: o.runs ? Math.round(((o.run_seconds || 0) / o.runs) * 10) / 10 : 0 });
-        return json({ ok: true, day, today: mk(toObj(today && today.results)), total: mk(toObj(total && total.results)), uniqueVisitors: (vis && vis.visitors) || 0, returningVisitors: (vis && vis.ret) || 0, players: (vis && vis.players) || 0 }, 200, o);
+        const mk = (o) => ({ views: o.views || 0, starts: o.starts || 0, runs: o.runs || 0, shares: o.shares || 0, runSeconds: Math.round((o.run_seconds || 0) * 10) / 10, avgRunSeconds: o.runs ? Math.round(((o.run_seconds || 0) / o.runs) * 10) / 10 : 0,
+          installs: o.installs || 0, errors: o.errors || 0, adImpressions: o.ad_impressions || 0, rewardedAds: o.ad_rewarded || 0, interstitialAds: o.ad_interstitial || 0,
+          iapCount: o.iap_count || 0, iapTest: o.iap_test || 0, iapRevenueCents: o.iap_revenue_cents || 0 });
+        const byPlatform = { android: 0, ios: 0, web: 0, portal: 0 };
+        for (const x of ((total && total.results) || [])) {
+          if (x.metric.startsWith('ad_') && byPlatform[x.metric.slice(3)] !== undefined) byPlatform[x.metric.slice(3)] = Number(x.value) || 0;
+        }
+        return json({ ok: true, day, today: mk(toObj(today && today.results)), total: mk(toObj(total && total.results)), uniqueVisitors: (vis && vis.visitors) || 0, returningVisitors: (vis && vis.ret) || 0, players: (vis && vis.players) || 0, adsByPlatform: byPlatform, adRevenueEur: 0, iapRevenueEur: 0, note: 'Ad and IAP revenue stay 0 until payout reports exist; counters are events, not money.' }, 200, o);
       }
 
       return json({ error: 'notfound' }, 404, o);

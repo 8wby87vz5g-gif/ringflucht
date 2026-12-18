@@ -1,0 +1,87 @@
+# RINGFLUCHT Mobile 4.0 – Builds, Tests, offene Schritte
+
+Stand 18.12.2026. Alles hier Beschriebene ist auf diesem Windows-Rechner gebaut und, wo angegeben, getestet.
+
+## 1. PWA (Mission 2) – live
+
+- URL: https://ringflucht.muray-d.de/
+- Dateien: `pwa/manifest.webmanifest`, `pwa/sw.js`, `pwa/icons/*`, `pwa/splash/*`. Build kopiert sie nach `site/` und stempelt den SW-Cache (`tools/build-site.mjs`).
+- Icons: `node tools/make-pwa-assets.mjs` (192, 512, maskable 512, 1024, Apple 180, Favicon 32; Splash 1170×2532, 1290×2796, 1536×2048, 2048×2732).
+- Service Worker: App-Shell network-first mit Cache-Fallback, statische Dateien cache-first, fremde Hosts (API, SDKs) nie gecacht. Neue Version wird angeboten („Neue Version – neu laden“, `skipWaiting`).
+- Offline: Freies Spiel, Anleitung, Skins/Erfolge, Einstellungen laufen. Bestenliste zeigt Offline-Hinweis; Tages-/Wochenlauf startet offline als Freies Spiel mit Hinweis.
+- Installationshinweise: Button 📲 im Menü (nur wenn installierbar oder iOS); Anleitung für Android-Chrome und iOS-Safari. In der App selbst ausgeblendet.
+- Tests: `node scripts/test-pwa.mjs` (lokal) **12/12**, `node scripts/test-pwa.mjs https://ringflucht.muray-d.de/` (live) **12/12**.
+
+## 2. Android (Mission 3)
+
+Projekt: `mobile/` (Capacitor 7 + `@capacitor/android` 7, Package `de.muray.games.ringflucht`, Name RINGFLUCHT, Version 4.0.0).
+
+Werkzeuge (kostenlos, installiert): Microsoft OpenJDK 21, Android Command Line Tools + platform-tools + platforms;android-35 + build-tools;35.0.0 + Emulator/System-Image android-35 in `~/android-dev/sdk`.
+
+Native Anpassungen:
+- `MainActivity.java`: immersives Vollbild (sticky), Bildschirm bleibt an, erneut bei Fokus/Resume.
+- `AndroidManifest.xml`: `allowBackup=false`, `fullBackupContent=false`, `usesCleartextTraffic=false`, Rechte nur INTERNET und VIBRATE, AdMob-App-ID (Google-Test-ID).
+- Icons/Splash: `npx capacitor-assets generate --android`.
+- Web-Layer: Haptik über `@capacitor/haptics` (leichter Impuls bei Tipp, Fehler-Vibration bei Tod), Lebenszyklus über `appStateChange` (Pause in den Pausenbildschirm) und `backButton` (schließt Panel/Pause/Menü statt App zu beenden), StatusBar transparent.
+- Offline: Web-Assets sind im APK; API nur mit Internet.
+- Speicherung: Einstellungen/Käufe in lokalen WebView-Daten (keine Geheimnisse, keine Konten).
+
+Bauen (Git Bash):
+```bash
+export JAVA_HOME="/c/Program Files/Microsoft/jdk-21.0.13.103-hotspot"
+export ANDROID_HOME="$HOME/android-dev/sdk"
+cd mobile && npx cap sync android
+cd android && ./gradlew.bat assembleDebug bundleRelease
+```
+Artefakte:
+- Debug-APK: `mobile/android/app/build/outputs/apk/debug/app-debug.apk`
+- Release-AAB: `mobile/android/app/build/outputs/bundle/release/app-release.aab` (signiert mit lokalem Upload-Schlüssel `mobile/keystore/ringflucht-upload.jks`; Keystore und Passwörter sind in `mobile/keystore/` und **nicht** im Git).
+
+Test im Emulator: AVD `ringflucht35` (Pixel 7, Android 15/API 35), `adb install`, Start, Screenshot und Logcat siehe Abschnitt „Testergebnisse“ unten.
+
+## 3. Monetarisierung (Mission 5) und Shop (Mission 6)
+
+Weiche im Spiel (`index.html`):
+- **Portal-Builds** (`PORTAL` gesetzt): nur Portal-SDK-Werbung (CrazyGames / GameDistribution / GamePix / Y8). Kein AdMob, kein AdSense, kein Shop-Button.
+- **Web/PWA**: nur Google H5 Games Ads (`ADS.client`, weiterhin leer) mit Einwilligung. Kein AdMob.
+- **Android/iOS-App**: nur AdMob (Plugin `@capacitor-community/admob` 7.2.0) mit Google-Testanzeigen-Einheiten (`initializeForTesting: true`, `isTesting: true`). Kein AdSense.
+- Werbung nur nach Einwilligung (eigener Dialog). Keine Werbung während einer Runde: Interstitial nur nach dem Rundenende im Freien Spiel, jede 3. Runde; Rewarded nur als „Zweite Chance“ im Freien Spiel. Tages-/Wochenlauf bleiben werbefrei gewertet.
+- „Werbung entfernen“ schaltet alle Werbung im Web/App aus (Rewarded-Anzeige entfällt dann, korrekt).
+
+Shop (Produkte und Preise als Vorschlag, noch nicht freigegeben):
+| Produkt | Preis | Wirkung |
+|---|---|---|
+| remove_ads | 2,99 € | keine Anzeigen |
+| skins_neon | 1,99 € | Skin „Prisma“ |
+| skins_galaxy | 2,99 € | Skin „Galaxy“ |
+| fx_gold | 2,99 € | goldene Funken um den Spieler |
+| starter | 4,99 € | remove_ads + skins_neon + fx_gold |
+
+- Nur Kosmetik. Keine Vorteile in Bestenlisten oder Wertungen.
+- **Testmodus** (`IAP_TEST = true`): Kauf wird simuliert (650 ms), an `/api/iap/verify` mit `test:true` gesendet, lokal gutgeschrieben, als „Testkauf (keine Zahlung)“ angezeigt. Klar getrennt von echten Käufen.
+- **Echte Käufe**: brauchen Google-Play-Billing-Plugin + Produkte im Play Console bzw. StoreKit + App-Store-Produkte. Der Server prüft `/api/iap/verify`: Test → `ok`; ohne echte Zugangsdaten → `501 live_not_configured`; Produktliste fest verdrahtet; Testkäufe erhöhen nie den Umsatz (`iap_test` getrennt von `iap_count`/`iap_revenue_cents`).
+- Wiederherstellen-Button vorhanden (Testmodus: Hinweis; live: siehe oben).
+- Test: `node scripts/test-shop.mjs` → **12/12** (Preise, Kauf, Bundle, Skins, EN, keine JS-Fehler).
+
+## 4. iOS (Mission 4)
+
+- Projekt erzeugt: `mobile/ios/` (`@capacitor/ios` 7, `App.xcodeproj`, `App.xcworkspace`, `Podfile`, Icons + Splash).
+- Web-Layer ist identisch; Safe Areas über `viewport-fit=cover` + `env(safe-area-inset-*)`; AdMob-Plugin und Haptik sind Capacitor-Plugins, die auch iOS unterstützen.
+- **Blocker:** Kein Mac und kein Xcode auf diesem Windows-Rechner. Build, Signierung, App-Store-Upload und Test auf iPhone/iPad sind hier nicht möglich.
+- Schritte auf einem Mac: `cd mobile && npm install && npx cap sync ios && npx cap open ios` → in Xcode Team/Bundle-ID `de.muray.games.ringflucht` wählen, App-ID + Produkte in App Store Connect anlegen, AdMob-iOS-App-ID in `Info.plist`, Datenschutzangaben (App Privacy) ausfüllen, Archive → App Store Connect. Kostenlose Alternative ohne eigenen Mac: GitHub Actions mit `macos-latest` (für öffentliche Repos kostenlos; Freigabe nötig).
+
+## 5. Datenschutz / Sicherheit (Mission 10)
+
+- Keine Konten, keine Namen in der App, keine Standortdaten. Bestenliste speichert Spielername (freiwillig) + geprüfte Zeit.
+- Messung first-party (`/api/event`): views, starts, runs, shares, installs, ad impressions (rewarded/interstitial), Testkäufe getrennt, Fehlerzähler ohne Stacktrace. Keine Werbe-IDs gespeichert, keine IP-Klartexte.
+- Kein Klartext-HTTP in der App (`usesCleartextTraffic=false`), Backup deaktiviert.
+- Play-Datensicherheit: Daten werden übertragen (Bestenliste, Zählung), nicht an Dritte verkauft; Werbung über Google AdMob (mit Einwilligung); Käufe über Google Play. Formular beim Einreichen ausfüllen.
+- Altersfreigabe: keine Gewalt, kein Glücksspiel, keine Chats, Werbung nur mit Einwilligung → IARC-Fragebogen beim Einreichen (voraussichtlich USK 0 / PEGI 3, Bestätigung durch IARC).
+
+## 6. Offene Schritte (Eigentümer)
+
+1. Preise freigeben; echte AdMob-App-IDs + Einheiten in AdMob anlegen und in `strings.xml` / `ADMOB` eintragen.
+2. Google-Play-Entwicklerkonto (25 USD einmalig), Produkte im Play Console, Billing-Plugin aktivieren, `IAP_LIVE` + Service Account für `/api/iap/verify`.
+3. Play Console: Data Safety, Content Rating, Store-Eintrag (`STORE.md`), App-Icon/Screenshots/Feature-Grafik, Datenschutz-URL, Support-URL.
+4. Mac/Xcode oder freigegebener macOS-CI-Lauf für iOS.
+5. Werbe-Einwilligung: AdMob-CMP (UMP) oder eigenes Consent vor Live-Anzeigen; Datenschutzerklärung um AdMob/Käufe ergänzen.

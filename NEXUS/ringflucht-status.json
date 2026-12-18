@@ -1,42 +1,69 @@
 {
   "project": "RINGFLUCHT",
   "updated": "2026-12-18",
-  "mission": "Revenue Mission 3.0",
+  "mission": "Mobile Global Launch 4.0",
   "repo": "https://github.com/8wby87vz5g-gif/ringflucht",
   "links": {
     "domain": "https://ringflucht.muray-d.de/",
     "githubPages": "https://8wby87vz5g-gif.github.io/ringflucht/",
     "itchio": "https://ringflucht.itch.io/ringflucht",
+    "support": "https://ringflucht.muray-d.de/support",
     "api": "https://ringflucht-api.luedeckemurat.workers.dev",
     "stats": "https://ringflucht-api.luedeckemurat.workers.dev/api/stats"
   },
-  "publications": {
-    "ringflucht.muray-d.de": "live",
-    "githubPages": "live",
-    "itchio": "live (updated 2026-12-18)",
-    "crazygames": "package ready, real SDK loaded in test, submission blocked on owner login",
-    "gamedistribution": "package ready, real SDK loaded in test, submission blocked on owner login",
-    "gamepix": "package ready, real SDK loaded in test, submission blocked on owner login",
-    "y8": "package ready, SDK loads, needs Y8 App ID/Game ID after owner login",
-    "poki": "not started (exclusivity)"
+  "pwa": {
+    "status": "live",
+    "manifest": "/manifest.webmanifest",
+    "serviceWorker": "/sw.js",
+    "offline": true,
+    "testsLocal": "12/12",
+    "testsLive": "12/12"
   },
-  "metrics": {
+  "mobile": {
+    "android": {
+      "framework": "Capacitor 7",
+      "packageId": "de.muray.games.ringflucht",
+      "versionName": "4.0.0",
+      "debugApk": "mobile/android/app/build/outputs/apk/debug/app-debug.apk",
+      "releaseAab": "mobile/android/app/build/outputs/bundle/release/app-release.aab",
+      "emulatorTest": "installed and launched on Pixel 7 AVD / Android 15 API 35; fullscreen menu rendered; AdMob plugin listeners registered; no crash in logcat",
+      "playStatus": "not submitted (needs developer account, store listing review, real AdMob IDs, billing)"
+    },
+    "ios": {
+      "project": "mobile/ios (Capacitor 7)",
+      "status": "prepared, build blocked: no Mac / Xcode on this machine"
+    }
+  },
+  "monetization": {
+    "web": "H5 Games Ads only with ADS.client (still empty) + consent",
+    "portals": "portal SDK only (CrazyGames, GameDistribution, GamePix, Y8)",
+    "native": "AdMob test ad units via @capacitor-community/admob 7.2.0, consent dialog, no ads during a run",
+    "shop": ["remove_ads 2.99", "skins_neon 1.99", "skins_galaxy 2.99", "fx_gold 2.99", "starter 4.99"],
+    "iapMode": "test mode only; server /api/iap/verify returns ok for test:true and 501 live_not_configured without store credentials",
+    "shopTests": "12/12"
+  },
+  "revenue": {
     "adRevenueEur": 0,
-    "donationsEur": 0,
-    "note": "Live counters via GET /api/stats. No estimates stored here."
+    "iapRevenueEur": 0,
+    "costsEur": 0,
+    "profitEur": 0,
+    "note": "Counters (installs, runs, ads, errors, iap) come from /api/stats. No simulated business numbers."
   },
   "tests": {
     "apiLocal": "26/26 passed",
     "browserLive": "119/119 passed",
-    "portalSdk": "24/24 passed (real SDK scripts loaded)",
-    "videos": "10 clips x DE/EN = 20 MP4 (1080x1920)"
+    "portalSdk": "24/24 passed",
+    "pwaLocal": "12/12 passed",
+    "pwaLive": "12/12 passed",
+    "shop": "12/12 passed"
   },
   "openTasks": [
-    "Owner login at CrazyGames / GameDistribution / GamePix / Y8, then submit packages",
-    "Y8 App ID and Game ID -> rebuild y8 package",
-    "itch.io payout setup (PayPal or Payoneer)",
-    "AdSense signup for ringflucht.muray-d.de, H5 Games Ads application, set ADS.client",
-    "Approve and publish videos on TikTok / Instagram / YouTube Shorts",
-    "Optional: visitor source (referrer) tracking"
+    "Owner: approve shop prices; create real AdMob app ID + ad units",
+    "Owner: Google Play developer account (25 USD), Play Billing products, service account for /api/iap/verify",
+    "Owner: Play Console data safety, content rating, store listing (STORE.md)",
+    "iOS build needs a Mac with Xcode or approved free GitHub Actions macOS run",
+    "Owner login at CrazyGames / GameDistribution / GamePix / Y8, then submit portal packages",
+    "In-game languages: DE/EN live; 7 more languages prepared in STORE.md only",
+    "Trailer and store screenshots in Play format; feature graphic 1024x500"
   ]
 }

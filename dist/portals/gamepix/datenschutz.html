@@ -34,16 +34,18 @@
     <li>deine Bestzeit, Tagesbestzeit und deine Serie</li>
     <li>ob der Ton an oder aus ist</li>
     <li>ob du Werbung erlaubt oder abgelehnt hast</li>
+    <li>deine Einstellungen (Sprache, Farbe, Kontrast)</li>
+    <li>eine zufällige Kennung für die anonyme Nutzungszählung (siehe Abschnitt 7)</li>
   </ul>
   <p>Diese Daten bleiben auf deinem Gerät. Du kannst sie jederzeit löschen: in den Einstellungen deines Browsers „Websitedaten löschen“ oder indem du den Browser-Verlauf mit Websitedaten löschst.</p>
 
   <h2>3. Bestenliste des Tageslaufs</h2>
-  <p>Spielst du den Tageslauf, sendet das Spiel deinen Namen, deine Zeit und das Datum an unseren Server (Cloudflare Worker, Firma Cloudflare) und speichert sie in einer Datenbank (Cloudflare D1, Region Europa). Deine IP-Adresse wird nur als nicht umkehrbarer Hash gespeichert. Sie dient dazu, zu viele Einsendungen zu bremsen. Der Hash wird nicht veröffentlicht.</p>
+  <p>Spielst du den Tages- oder Wochenlauf, sendet das Spiel deinen Namen, deine Zeit, das Datum und die Folge deiner Tipp-Befehle (links, rechts, aus) an unseren Server (Cloudflare Worker, Firma Cloudflare) und speichert Name und Zeit in einer Datenbank (Cloudflare D1, Region Europa). Die Tipp-Befehle werden nur für die Prüfung der Zeit verwendet und nicht gespeichert. Deine IP-Adresse wird nur als nicht umkehrbarer Hash gespeichert. Sie dient dazu, zu viele Einsendungen zu bremsen. Der Hash wird nicht veröffentlicht.</p>
   <p>Name und Zeit erscheinen in der öffentlichen Tages-Bestenliste. Gib deshalb keinen echten Namen oder persönliche Daten als Spielernamen ein. Zweck der Speicherung ist die Bestenliste und der Schutz vor Missbrauch. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer funktionierenden Bestenliste).</p>
   <p>Wenn du die Bestenliste nicht nutzen möchtest, spiele das Freie Spiel. Dabei werden keine Zeiten an den Server gesendet.</p>
 
   <h2>4. Hosting</h2>
-  <p>Die Seite wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Der Server für die Bestenliste läuft bei Cloudflare (Cloudflare, Inc.). Beide Anbieter können beim Aufruf technische Daten wie deine IP-Adresse in Server-Protokollen verarbeiten. Das ist für die Auslieferung der Seite nötig (Art. 6 Abs. 1 lit. f DSGVO).</p>
+  <p>Die Seite wird über Cloudflare (Cloudflare, Inc.) ausgeliefert. Eine Kopie liegt zusätzlich auf GitHub Pages (GitHub, Inc., USA) und auf itch.io (itch.io, Itch Corp.). Der Server für die Bestenliste läuft bei Cloudflare. Die Anbieter können beim Aufruf technische Daten wie deine IP-Adresse in Server-Protokollen verarbeiten. Das ist für die Auslieferung der Seite nötig (Art. 6 Abs. 1 lit. f DSGVO).</p>
 
   <h2>5. Werbung</h2>
   <p>Werbung ist nur aktiv, wenn du im Fenster „Werbe-Einstellungen“ auf „Einverstanden“ geklickt hast. Dann wird Werbung von Google (Google Ireland Limited, Irland; Google AdSense / H5 Games Ads) geladen. Dabei können Daten wie deine IP-Adresse, Geräte- und Browserdaten und dein Nutzungsverhalten an Google übertragen und auf deinem Gerät gespeichert werden (Cookies oder ähnliche Techniken). Google kann diese Daten auch in den USA verarbeiten.</p>
@@ -53,8 +55,17 @@
   <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>
   <p>Zum Löschen eines Eintrags in der Bestenliste schreibe bitte an <a href="mailto:luedeckemurat@gmail.com">luedeckemurat@gmail.com</a> und nenne den Eintrag (Name und Datum).</p>
 
-  <h2>7. Keine Werbe- oder Analyse-Cookies ohne Zustimmung</h2>
-  <p>Ohne deine Zustimmung lädt das Spiel keine Werbung und setzt keine Cookies von Dritten. Es gibt keine Analyse-Werkzeuge.</p>
+  <h2>7. Anonyme Nutzungszählung (ohne Cookies, ohne Werbung)</h2>
+  <p>Damit wir sehen, wie viele Menschen das Spiel nutzen und wie lange eine Runde dauert, zählt unser eigener Server einfache Ereignisse: Seitenaufruf, Spielstart, abgeschlossene Runde mit Dauer und Klick auf „Teilen“. Dabei wird eine zufällige Kennung aus deinem Browser mitgeschickt. Der Server speichert sie nur als nicht umkehrbaren Hash zusammen mit dem Tag, um wiederkehrende Spieler zu erkennen. Wir speichern dafür keine IP-Adresse dauerhaft; sie wird nur kurz als Hash für eine Spam-Bremse genutzt und danach gelöscht. Die Auswertung ist nur als Summe möglich (z. B. „heute 12 Runden“). Es gibt keine Profile, keine Werbe-Cookies und keine Weitergabe an Dritte. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer datenschutzfreundlichen Reichweitenmessung). Wenn du das nicht möchtest, blockiere die Anfragen an unseren Server in deinem Browser oder nutze einen Werbeblocker; das Spiel funktioniert im Freien Spiel weiter.</p>
+
+  <h2>8. Keine Werbe-Cookies ohne Zustimmung</h2>
+  <p>Ohne deine Zustimmung lädt das Spiel keine Werbung und setzt keine Cookies von Dritten.</p>
+
+  <h2>9. App für Android und iPhone</h2>
+  <p>Die App speichert Einstellungen, Erfolge und Käufe nur lokal auf deinem Gerät. Sie nutzt dieselbe Bestenliste und Zählung wie die Webseite (Abschnitt 3 und 7). Zusätzlich zählt die App anonym: Installationen, Fehleranzahl (ohne Absturzbericht), Werbeanzeigen (mit Art und Plattform) und Käufe. Für Werbung ist in der App Google AdMob vorgesehen; sie läuft nur mit deiner Einwilligung und derzeit nur als Testanzeige ohne Einnahmen. Käufe laufen über den Google Play Store bzw. den Apple App Store; wir erhalten von dort keine Zahlungsdaten, nur die Bestätigung des Kaufs. Es werden keine Werbe-IDs von uns gespeichert und keine Daten verkauft.</p>
+
+  <h2>10. Kontakt und Hilfe</h2>
+  <p>Hilfe findest du unter <a href="/support">ringflucht.muray-d.de/support</a>. Datenschutzanfragen gehen an die im Impressum genannte E-Mail-Adresse.</p>
 
   <p class="note">Diese Seite ist ein einfacher Entwurf in klarer Sprache und keine Rechtsberatung. Lass sie vor dem Start von Werbung oder Einnahmen von einer passenden Stelle prüfen.</p>
 </main>

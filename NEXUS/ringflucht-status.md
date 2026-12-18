@@ -48,3 +48,30 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 4. AdSense-Anmeldung für ringflucht.muray-d.de und H5-Games-Ads-Antrag; Publisher-ID eintragen; CMP/Einwilligung prüfen lassen.
 5. Videos freigeben und auf TikTok/Instagram/YouTube-Shorts posten.
 6. Optional: Herkunft der Besucher (Referrer) ergänzen.
+
+---
+
+# Mobile Global Launch 4.0 (18.12.2026)
+
+## PWA – live
+- https://ringflucht.muray-d.de/ ist installierbar: Manifest, Icons (192/512/maskable/Apple), Splash, Service Worker, Offline-Spiel, Update-Hinweis, Installationshilfe (Android/iOS).
+- Tests: `scripts/test-pwa.mjs` lokal 12/12, live 12/12.
+
+## Android – gebaut
+- Capacitor-7-Projekt `mobile/`, Package `de.muray.games.ringflucht`, Version 4.0.0.
+- Debug-APK `mobile/android/app/build/outputs/apk/debug/app-debug.apk`; Release-AAB `mobile/android/app/build/outputs/bundle/release/app-release.aab` (lokal signiert, Schlüssel nicht im Git).
+- Im Emulator (Pixel 7, Android 15) installiert und gestartet: Vollbild, Menü sichtbar, AdMob-Plugin aktiv (Listener registriert), keine Abstürze im Logcat.
+- Im Emulator gesehen: Einwilligungsdialog für Werbung, Shop-Button, Offline-Hinweis (Emulator ohne Netz).
+
+## iOS – vorbereitet, blockiert
+- `mobile/ios/` erzeugt (Xcode-Projekt, Icons, Splash). Kein Mac/Xcode → kein Build/Test möglich. Schritte in `docs/MOBILE.md`.
+
+## Monetarisierung – Testmodus
+- Web: H5 Games Ads nur mit `ADS.client` (weiter leer) + Einwilligung. Portale: nur Portal-SDK. App: nur AdMob-Testanzeigen (Google-Test-IDs) + Einwilligung.
+- Shop mit 5 Produkten (Vorschläge 1,99–4,99 €), nur Kosmetik, Testkäufe ohne Zahlung, `/api/iap/verify` bestätigt Testkäufe und lehnt echte ohne Store-Zugangsdaten ab (501). Keine echten Einnahmen, keine Kosten.
+
+## NEXUS-Umsatzüberwachung (echte Zähler)
+`GET https://ringflucht-api.luedeckemurat.workers.dev/api/stats` liefert:
+views, starts, runs, shares, runSeconds, avgRunSeconds, installs, errors, adImpressions, rewardedAds, interstitialAds, iapCount, iapTest, iapRevenueCents, uniqueVisitors, returningVisitors, players, adsByPlatform, adRevenueEur (0), iapRevenueEur (0).
+- Werbeeinnahmen und IAP-Umsatz bleiben 0, bis echte Abrechnungsdaten vorliegen; Zähler sind Ereignisse, kein Geld.
+- Kosten: 0 € (JDK, Android SDK, Capacitor, AdMob-Test, Emulator sind kostenlos).

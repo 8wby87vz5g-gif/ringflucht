@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04060d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RINGFLUCHT">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="/splash/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="/splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2)" href="/splash/splash-1536x2048.png">
+<link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2)" href="/splash/splash-2048x2732.png">
 <meta name="description" content="RINGFLUCHT – Ein Tippen, zwei Seiten. Überlebe die Ringe so lange wie möglich. Täglich neuer Tageslauf, Wochenlauf und Bestenliste. Kostenlos im Browser spielen.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="RINGFLUCHT">
@@ -112,6 +123,19 @@
     opacity: 0; transition: opacity .2s, transform .2s; z-index: 50; max-width: 88vw; text-align: center; pointer-events: none; }
   #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.ach { bottom: calc(84px + env(safe-area-inset-bottom)); background: #12324a; border-color: rgba(34,211,238,.6); }
+  #upd { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; display: none; border: 1px solid rgba(255,210,63,.65); background: #1a2440; color: #ffe9a8; font-weight: 800; font-size: .85rem; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  #upd.on { display: block; }
+  .shopPanel { width: min(460px, 94vw); }
+  .shopNote { font-size: .82rem; line-height: 1.4; opacity: .75; margin: 0 0 8px; }
+  .shopList { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+  .shopCard { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16); background: linear-gradient(135deg, rgba(34,211,238,.13), rgba(168,85,247,.16)); }
+  .shopCard.owned { opacity: .78; background: rgba(255,255,255,.06); }
+  .shopIc { font-size: 1.7rem; line-height: 1; filter: drop-shadow(0 0 8px rgba(255,210,63,.45)); }
+  .shopName { font-weight: 800; font-size: .96rem; }
+  .shopDesc { font-size: .78rem; opacity: .75; line-height: 1.3; margin-top: 2px; }
+  .shopBuy { min-width: 88px; padding: 9px 12px; white-space: nowrap; }
+  .instStep { text-align: left; font-size: .95rem; line-height: 1.5; opacity: .92; margin: 6px 0 2px; }
+  .instStep b { color: #ffe9a8; }
 
   /* High contrast mode */
   @media (max-height: 760px) {
@@ -147,6 +171,8 @@
     <button id="btnLang" class="pill" aria-label="Sprache wechseln">🌐 EN</button>
     <button id="btnAch" class="pill">🏆 <span id="achCount">0/10</span></button>
     <button id="btnSkins" class="pill">🎨</button>
+    <button id="btnShop" class="pill hidden" aria-label="Shop">🛍️</button>
+    <button id="btnInstall" class="pill hidden" aria-label="App installieren">📲</button>
     <button id="btnSettings" class="pill">⚙️</button>
   </div>
   <div class="logo">RING<span>FLUCHT</span></div>
@@ -164,7 +190,7 @@
   </div>
   <div id="stats" class="stats"></div>
   <p class="hint" id="hintText"></p>
-  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a><button id="adPrefs" class="linkBtn hidden"></button></p>
+  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a> · <a href="support.html">Support</a><button id="adPrefs" class="linkBtn hidden"></button></p>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -212,6 +238,27 @@
     <h2 id="achTitle">Erfolge</h2>
     <ul id="achList" class="achList"></ul>
     <button id="achClose" class="btn primary"></button>
+  </div>
+</div>
+
+<div id="installPanel" class="overlay hidden">
+  <div class="panel">
+    <h2 id="installTitle">App installieren</h2>
+    <p id="installText" class="hint"></p>
+    <button id="installGo" class="btn primary hidden"></button>
+    <button id="installClose" class="btn ghost"></button>
+  </div>
+</div>
+
+<div id="upd" role="status"></div>
+
+<div id="shopPanel" class="overlay hidden">
+  <div class="panel shopPanel">
+    <h2 id="shopTitle">Shop</h2>
+    <p id="shopNote" class="shopNote"></p>
+    <div id="shopList" class="shopList"></div>
+    <button id="shopRestore" class="btn ghost small"></button>
+    <button id="shopClose" class="btn primary"></button>
   </div>
 </div>
 
@@ -282,6 +329,19 @@
   };
   const num = k => { const n = parseFloat(store.get(k)); return Number.isFinite(n) ? n : 0; };
   const str = k => store.get(k) || '';
+  // Native shell (Android/iOS via Capacitor): haptic feedback + native lifecycle hooks.
+  const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  function vib(ms) {
+    try {
+      if (store.get('haptics') === '0') return;
+      const h = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+      if (h) {
+        if (ms <= 15) h.impact({ style: 'LIGHT' }); else if (ms >= 45) h.notification({ type: 'ERROR' }); else h.impact({ style: 'MEDIUM' });
+        return;
+      }
+      if (navigator.vibrate) navigator.vibrate(ms);
+    } catch (_) {}
+  }
   const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
   const mod = (a, m) => ((a % m) + m) % m;
   const dateStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -337,7 +397,19 @@
       skins: 'Farben', skinsTitle: 'Farben & Skins', achTitle: 'Erfolge', locked: 'Gesperrt', selected: 'Gewählt', skUnlockBest: (v) => 'Ab ' + v + ' s Bestzeit', skUnlockStreak: (v) => 'Ab ' + v + ' Tagen Serie', skUnlockRuns: (v) => 'Ab ' + v + ' Runden',
       achUnlocked: (n) => 'Erfolg freigeschaltet: ' + n,
       tutStep1: 'Tippe links oder rechts, um dich zu drehen.', tutStep2: 'Dreh dich in die Lücke im Ring!', tutStep3: 'Super! Weiche den Ringen aus.', tutHit: 'Autsch! Triff immer die Lücke.', tutDone: 'Anleitung geschafft! Viel Spaß!',
-      knapp: 'KNAPP!'
+      knapp: 'KNAPP!',
+      install: 'App installieren', installTitle: 'RINGFLUCHT als App', installHow: 'Installiere RINGFLUCHT auf deinem Gerät. Dann startet das Spiel im Vollbild und läuft auch offline.',
+      installAndroid: 'Android (Chrome): Tippe unten auf „Jetzt installieren“ oder öffne das Browser-Menü ⋮ und wähle „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.',
+      installIOS: 'iPhone / iPad (Safari): Tippe unten auf das Teilen-Symbol <b>⬆︎</b>, dann auf <b>„Zum Home-Bildschirm“</b> und danach auf <b>„Hinzufügen“</b>.',
+      installGo: 'Jetzt installieren', installDone: 'Schon installiert? Dann starte RINGFLUCHT über das App-Symbol.', installInstalled: 'RINGFLUCHT ist als App installiert.',
+      offlineBoard: 'Du bist offline. Bestenliste und Zeiten senden gehen nur mit Internet.', updateReady: 'Neue Version – neu laden',
+      offlineFree: 'Offline: Freies Spiel läuft weiter, Bestenliste nicht verfügbar.',
+      shopTitle: 'Shop', shopOwned: 'Gekauft', shopRestore: 'Käufe wiederherstellen', shopPackSkins: 'Im Shop erhältlich',
+      shopTestNote: 'Testmodus: Hier wird nichts bezahlt. Echte App-Käufe laufen später über Google Play bzw. den App Store.',
+      shopRealNote: 'Käufe laufen über deinen App-Store. „Käufe wiederherstellen“ holt frühere Käufe zurück.',
+      shopRestoreTest: 'Testmodus: Käufe liegen nur auf diesem Gerät.', shopRestoreNone: 'Keine Käufe gefunden.',
+      shopTestBought: 'Testkauf (keine Zahlung):', shopBought: 'Gekauft:', shopPleaseWait: 'Bitte warten …',
+      shopCancelled: 'Kauf abgebrochen.', shopFailed: 'Kauf konnte nicht bestätigt werden.', shopUnavailable: 'Der Shop ist in dieser Version noch nicht verfügbar.'
     },
     en: {
       tagline: 'One tap. Two sides. No end.', daily: '▶ Daily Run', weekly: '🗓️ Weekly Run', tutorial: 'How to play', free: 'Free Play',
@@ -365,7 +437,19 @@
       skins: 'Colors', skinsTitle: 'Colors & skins', achTitle: 'Achievements', locked: 'Locked', selected: 'Selected', skUnlockBest: (v) => 'From ' + v + ' s best time', skUnlockStreak: (v) => 'From ' + v + ' day streak', skUnlockRuns: (v) => 'From ' + v + ' runs',
       achUnlocked: (n) => 'Achievement unlocked: ' + n,
       tutStep1: 'Tap left or right to turn.', tutStep2: 'Turn into the gap in the ring!', tutStep3: 'Great! Dodge the rings.', tutHit: 'Ouch! Always hit the gap.', tutDone: 'Tutorial done! Have fun!',
-      knapp: 'CLOSE!'
+      knapp: 'CLOSE!',
+      install: 'Install app', installTitle: 'RINGFLUCHT as an app', installHow: 'Install RINGFLUCHT on your device. It starts full screen and also works offline.',
+      installAndroid: 'Android (Chrome): Tap “Install now” below, or open the browser menu ⋮ and choose “Install app” or “Add to Home screen”.',
+      installIOS: 'iPhone / iPad (Safari): Tap the Share icon <b>⬆︎</b> below, then <b>“Add to Home Screen”</b>, then <b>“Add”</b>.',
+      installGo: 'Install now', installDone: 'Already installed? Start RINGFLUCHT from the app icon.', installInstalled: 'RINGFLUCHT is installed as an app.',
+      offlineBoard: 'You are offline. The leaderboard and sending times need internet.', updateReady: 'New version – reload',
+      offlineFree: 'Offline: free play works, leaderboard is not available.',
+      shopTitle: 'Shop', shopOwned: 'Owned', shopRestore: 'Restore purchases', shopPackSkins: 'Available in shop',
+      shopTestNote: 'Test mode: nothing is charged here. Real app purchases will run through Google Play or the App Store later.',
+      shopRealNote: 'Purchases run through your app store. “Restore purchases” brings back earlier purchases.',
+      shopRestoreTest: 'Test mode: purchases exist only on this device.', shopRestoreNone: 'No purchases found.',
+      shopTestBought: 'Test purchase (no charge):', shopBought: 'Purchased:', shopPleaseWait: 'Please wait …',
+      shopCancelled: 'Purchase cancelled.', shopFailed: 'Purchase could not be confirmed.', shopUnavailable: 'The shop is not available in this version yet.'
     }
   };
   let lang = str('lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
@@ -385,10 +469,13 @@
     { id: 'ice', name: { de: 'Eis', en: 'Ice' }, player: '#ffffff', dot: '#a5f0ff', trail: '#7fe3ff', core: '#e0f7ff', walls: [{ fill: '#2b8cff', edge: '#bfe6ff' }, { fill: '#22d3ee', edge: '#e0fbff' }, { fill: '#6d7dff', edge: '#d4dcff' }], unlock: { type: 'best', v: 25 } },
     { id: 'toxic', name: { de: 'Gift', en: 'Toxic' }, player: '#f4ffd0', dot: '#8dff3d', trail: '#b6ff4d', core: '#c6ff6b', walls: [{ fill: '#39d41a', edge: '#c9ff9a' }, { fill: '#8dff3d', edge: '#eaffd0' }, { fill: '#0f9f6a', edge: '#8dffd0' }], unlock: { type: 'streak', v: 3 } },
     { id: 'magma', name: { de: 'Magma', en: 'Magma' }, player: '#fff0d0', dot: '#ff6a00', trail: '#ff8a3d', core: '#ffb44d', walls: [{ fill: '#ff5a1f', edge: '#ffc09a' }, { fill: '#ff2e7e', edge: '#ffb0d0' }, { fill: '#b3001b', edge: '#ff9a8a' }], unlock: { type: 'runs', v: 30 } },
-    { id: 'rainbow', name: { de: 'Regenbogen', en: 'Rainbow' }, player: '#ffffff', dot: '#ff3d81', trail: '#ffd23f', core: '#9db7ff', walls: WC_BASE, unlock: { type: 'best', v: 45 } }
+    { id: 'rainbow', name: { de: 'Regenbogen', en: 'Rainbow' }, player: '#ffffff', dot: '#ff3d81', trail: '#ffd23f', core: '#9db7ff', walls: WC_BASE, unlock: { type: 'best', v: 45 } },
+    { id: 'prism', name: { de: 'Prisma', en: 'Prism' }, player: '#ffffff', dot: '#ff6ad5', trail: '#7fe3ff', core: '#c9a7ff', walls: [{ fill: '#ff3d81', edge: '#ffd0e4' }, { fill: '#22d3ee', edge: '#d4fbff' }, { fill: '#a855f7', edge: '#e9d5ff' }], unlock: { type: 'owned', pack: 'skins_neon' } },
+    { id: 'galaxy', name: { de: 'Galaxy', en: 'Galaxy' }, player: '#e8ecff', dot: '#8b5cf6', trail: '#c4b5fd', core: '#a78bfa', walls: [{ fill: '#4c1d95', edge: '#c4b5fd' }, { fill: '#7c3aed', edge: '#ede9fe' }, { fill: '#1e3a8a', edge: '#93c5fd' }], unlock: { type: 'owned', pack: 'skins_galaxy' } }
   ];
   function skinUnlocked(s) {
     if (!s.unlock) return true;
+    if (s.unlock.type === 'owned') return owns(s.unlock.pack);
     if (s.unlock.type === 'best') return Math.max(num('best'), num('dailyBest'), num('weeklyBest')) >= s.unlock.v;
     if (s.unlock.type === 'streak') return num('streak') >= s.unlock.v;
     if (s.unlock.type === 'runs') return num('runs') >= s.unlock.v;
@@ -397,6 +484,7 @@
   function currentSkin() { const id = str('skin'); return SKINS.find(s => s.id === id) || SKINS[0]; }
   function skinUnlockText(s) {
     if (!s.unlock) return '';
+    if (s.unlock.type === 'owned') return L().shopPackSkins;
     if (s.unlock.type === 'best') return L().skUnlockBest(s.unlock.v);
     if (s.unlock.type === 'streak') return L().skUnlockStreak(s.unlock.v);
     return L().skUnlockRuns(s.unlock.v);
@@ -600,6 +688,7 @@
   // ---------- Flow ----------
   function start(m) {
     flushPending();
+    if ((m === 'daily' || m === 'weekly') && navigator.onLine === false) { toast(L().offlineBoard); m = 'free'; }
     if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
     audio();
     mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
@@ -638,6 +727,7 @@
       return;
     }
     state = 'over'; overT = 0.55; overShown = false;
+    vib(60);
     shake = reduceMotion ? 0.25 : 1; flash = reduceMotion ? 0.25 : 1;
     burst(px(), py(), 64, ['#ffffff', '#ffd23f', '#ff3d81', '#22d3ee'], 340);
     tone(260, .5, 'sawtooth', .22, 60);
@@ -705,17 +795,29 @@
       portalInterstitialRuns++;
       if (portalInterstitialRuns % 3 === 0) { setTimeout(() => { try { PORTAL.interstitial(); } catch (_) {} }, 900); }
     }
+    // AdMob interstitial in the native app: free play only, after the round ended, every 3rd run, only with consent.
+    if (hasAdMob() && adsAllowed() && !PORTAL && !revived && mode === 'free') {
+      nativeInterstitialRuns++;
+      if (nativeInterstitialRuns % 3 === 0) {
+        setTimeout(() => {
+          try {
+            const AdMob = window.Capacitor.Plugins.AdMob;
+            AdMob.prepareInterstitial({ adId: ADMOB.interstitial, isTesting: true }).then(() => AdMob.showInterstitial()).catch(() => {});
+          } catch (_) {}
+        }, 900);
+      }
+    }
   }
   function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} } } }
   function openPanel(id) {
     panelReturn = state === 'menu' ? 'menu' : 'menu';
     state = 'panel'; show(menu, false);
-    show($('settings'), id === 'settings'); show($('skinsPanel'), id === 'skins'); show($('achPanel'), id === 'ach');
+    show($('settings'), id === 'settings'); show($('skinsPanel'), id === 'skins'); show($('achPanel'), id === 'ach'); show($('shopPanel'), false);
     if (id === 'settings') renderSettings();
     if (id === 'skins') renderSkins();
     if (id === 'ach') renderAch();
   }
-  function closePanel() { show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); toMenu(); }
+  function closePanel() { show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); show($('shopPanel'), false); toMenu(); }
 
   // ---------- Input ----------
   cv.addEventListener('pointerdown', e => {
@@ -724,6 +826,7 @@
     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
     ptrs.set(e.pointerId, e.clientX < W / 2 ? 'L' : 'R');
     recordInput();
+    if (NATIVE) vib(6);
     if (mode === 'tutorial') { tutMoved = true; renderTutHint(); }
   });
   cv.addEventListener('pointermove', e => {
@@ -966,6 +1069,14 @@
       ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fillStyle = sk.player; ctx.fill();
       ctx.restore();
       ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fillStyle = sk.dot; ctx.fill();
+      if (typeof owns === 'function' && owns('fx_gold')) {
+        for (let i = 0; i < 5; i++) {
+          const a = clock * 2.2 + i * 1.2566, rr = 15 + (i % 2) * 5;
+          ctx.globalAlpha = 0.8; ctx.fillStyle = i % 2 ? '#ffd23f' : '#fff3c4';
+          ctx.beginPath(); ctx.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
       if (invuln > 0) {
         ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(34,211,238,.85)'; ctx.lineWidth = 2.5; ctx.stroke();
@@ -1038,6 +1149,7 @@
   async function loadBoard() {
     if (!API) return;
     const seq = ++boardSeq;
+    if (navigator.onLine === false) { boardList.innerHTML = ''; boardNote.textContent = L().offlineBoard; return; }
     boardNote.textContent = L().boardLoading;
     const weekly = boardTab === 'weekly';
     try {
@@ -1096,7 +1208,7 @@
   }
 
   // ---------- Rewarded ads: one "second chance" per run (AdSense/H5 or portal SDK) ----------
-  function adsConfigured() { return !!ADS.client; }
+  function adsConfigured() { return !!ADS.client || (typeof hasAdMob === 'function' && hasAdMob()); }
   function adsAllowed() { return adsConfigured() && (store.get('consent') === 'yes' || !!PORTAL); }
   function renderConsent() {
     show(consentEl, adsConfigured() && !PORTAL && !store.get('consent'));
@@ -1105,8 +1217,14 @@
   function updateReviveButton() {
     if (state === 'over') show(btnRevive, adsAllowed() && !revived);
   }
+  let admobReady = false;
+  function initAdMob() {
+    if (!hasAdMob() || admobReady) return; admobReady = true;
+    try { Promise.resolve(window.Capacitor.Plugins.AdMob.initialize({ initializeForTesting: true })).catch(() => {}); } catch (_) {}
+  }
   function loadAds() {
-    if (!adsConfigured() || adsLoaded || PORTAL) return;
+    if (hasAdMob() && adsAllowed() && !PORTAL) { initAdMob(); return; }
+    if (!adsConfigured() || adsLoaded || PORTAL || hasAdMob()) return;
     adsLoaded = true;
     window.adsbygoogle = window.adsbygoogle || [];
     window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
@@ -1122,11 +1240,23 @@
   }
   function requestReviveAd() {
     if (!adsAllowed() || revived || adBusy || state !== 'over') return;
+    if (hasAdMob() && !PORTAL && window.Capacitor.Plugins.AdMob) {
+      adBusy = true; show(btnRevive, false); reviveMsg.textContent = L().reviveLoading;
+      (async () => {
+        try {
+          const AdMob = window.Capacitor.Plugins.AdMob;
+          await AdMob.prepareRewardVideoAd({ adId: ADMOB.rewarded, isTesting: true });
+          await AdMob.showRewardVideoAd();
+          adBusy = false; reviveMsg.textContent = ''; doRevive();
+        } catch (_) { adBusy = false; reviveMsg.textContent = L().reviveNoAd; updateReviveButton(); }
+      })();
+      return;
+    }
     if (PORTAL && PORTAL.rewarded) {
       adBusy = true; show(btnRevive, false); reviveMsg.textContent = L().reviveLoading;
       Promise.resolve(PORTAL.rewarded()).then(ok => {
         adBusy = false;
-        if (ok) { reviveMsg.textContent = ''; doRevive(); }
+        if (ok) { track('ad', { k: 'rewarded', p: 'portal' }); reviveMsg.textContent = ''; doRevive(); }
         else { reviveMsg.textContent = L().reviveNoAd; updateReviveButton(); }
       }).catch(() => { adBusy = false; reviveMsg.textContent = L().reviveError; updateReviveButton(); });
       return;
@@ -1136,7 +1266,7 @@
     let done = false;
     const finish = (grant, msg) => {
       if (done) return; done = true; adBusy = false;
-      if (grant) { reviveMsg.textContent = ''; doRevive(); }
+      if (grant) { track('ad', { k: 'rewarded', p: 'web' }); reviveMsg.textContent = ''; doRevive(); }
       else { reviveMsg.textContent = msg; updateReviveButton(); }
     };
     try {
@@ -1257,6 +1387,156 @@
   consentYes.addEventListener('click', () => { consentYes.blur(); store.set('consent', 'yes'); renderConsent(); loadAds(); updateReviveButton(); });
   consentNo.addEventListener('click', () => { consentNo.blur(); store.set('consent', 'no'); renderConsent(); updateReviveButton(); });
   adPrefs.addEventListener('click', () => { adPrefs.blur(); store.set('consent', ''); renderConsent(); if (adsAllowed()) loadAds(); updateReviveButton(); });
+  // ---------- Shop & monetization (platform-dependent; test mode until store products exist) ----------
+  function hasAdMob() { return NATIVE && !!(window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob); }
+  const PLAT = NATIVE ? (window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'native') : (PORTAL ? 'portal' : 'web');
+  const ADMOB = { rewarded: 'ca-app-pub-3940256099942544/5224354917', interstitial: 'ca-app-pub-3940256099942544/1033173712', test: true }; // official Google test ad units
+  const IAP_TEST = true; // no real charges until store products and a billing plugin are configured
+  let nativeInterstitialRuns = 0;
+  const SHOP = [
+    { id: 'remove_ads', price: 2.99, ic: '🚫', name: { de: 'Werbung entfernen', en: 'Remove ads' }, desc: { de: 'Keine Werbeclips und keine „Zweite Chance“-Werbung mehr.', en: 'No ad clips and no “second chance” ads.' } },
+    { id: 'skins_neon', price: 1.99, ic: '✨', name: { de: 'Neon-Skin-Paket', en: 'Neon skin pack' }, desc: { de: 'Prisma-Skin mit Neon-Ringen.', en: 'Prism skin with neon rings.' } },
+    { id: 'skins_galaxy', price: 2.99, ic: '🌌', name: { de: 'Galaxy-Skin-Paket', en: 'Galaxy skin pack' }, desc: { de: 'Galaxy-Skin in Violett und Blau.', en: 'Galaxy skin in violet and blue.' } },
+    { id: 'fx_gold', price: 2.99, ic: '🌟', name: { de: 'Gold-Effekt-Paket', en: 'Gold effect pack' }, desc: { de: 'Goldene Funken um den Spieler.', en: 'Golden sparkles around the player.' } },
+    { id: 'starter', price: 4.99, ic: '🎁', name: { de: 'Starterpaket', en: 'Starter bundle' }, desc: { de: 'Enthält Werbung entfernen, Neon-Skin-Paket und Gold-Effekt.', en: 'Includes Remove ads, Neon skin pack and Gold effect.' } }
+  ];
+  const STARTER = ['remove_ads', 'skins_neon', 'fx_gold'];
+  function ownedList() { try { const a = JSON.parse(store.get('owned') || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+  function owns(id) { const o = ownedList(); if (o.includes(id)) return true; if (o.includes('starter') && STARTER.includes(id)) return true; return false; }
+  function grant(id) { const o = ownedList(); const add = id === 'starter' ? STARTER : [id]; for (const x of add) if (!o.includes(x)) o.push(x); if (id === 'starter' && !o.includes('starter')) o.push('starter'); store.set('owned', JSON.stringify(o)); }
+  const fmtPrice = p => lang === 'de' ? (p.toFixed(2).replace('.', ',') + ' €') : ('€' + p.toFixed(2));
+  function renderShop() {
+    $('shopTitle').textContent = L().shopTitle;
+    $('shopNote').textContent = IAP_TEST ? L().shopTestNote : L().shopRealNote;
+    $('shopRestore').textContent = L().shopRestore; $('shopClose').textContent = L().close;
+    const box = $('shopList'); box.innerHTML = '';
+    for (const p of SHOP) {
+      const card = document.createElement('div'); card.className = 'shopCard' + (owns(p.id) ? ' owned' : '');
+      const ic = document.createElement('div'); ic.className = 'shopIc'; ic.textContent = p.ic;
+      const info = document.createElement('div'); info.className = 'shopInfo';
+      const nm = document.createElement('div'); nm.className = 'shopName'; nm.textContent = (p.name[lang] || p.name.de);
+      const ds = document.createElement('div'); ds.className = 'shopDesc'; ds.textContent = (p.desc[lang] || p.desc.de);
+      info.appendChild(nm); info.appendChild(ds);
+      const btn = document.createElement('button'); btn.className = 'btn small shopBuy' + (owns(p.id) ? ' ghost' : ' primary');
+      btn.textContent = owns(p.id) ? L().shopOwned : fmtPrice(p.price);
+      btn.disabled = owns(p.id);
+      btn.addEventListener('click', () => { btn.blur(); buyProduct(p.id); });
+      card.appendChild(ic); card.appendChild(info); card.appendChild(btn);
+      box.appendChild(card);
+    }
+  }
+  function openShop() { state = 'panel'; show(menu, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); show($('shopPanel'), true); renderShop(); }
+  async function buyProduct(id) {
+    const p = SHOP.find(x => x.id === id); if (!p || owns(id)) return;
+    const realPlugin = NATIVE && window.Capacitor.Plugins && (window.Capacitor.Plugins.CdvPurchase || window.Capacitor.Plugins.StoreKit);
+    if (!IAP_TEST && !realPlugin) { toast(L().shopUnavailable); return; }
+    toast(L().shopPleaseWait);
+    let receipt = 'test';
+    if (realPlugin && window.Capacitor.Plugins.CdvPurchase) {
+      try {
+        const ok = await window.Capacitor.Plugins.CdvPurchase.order({ id });
+        if (ok === false) { toast(L().shopCancelled); return; }
+        receipt = String((ok && ok.transaction && ok.transaction.id) || 'store');
+      } catch (_) { toast(L().shopCancelled); return; }
+    } else {
+      await new Promise(r => setTimeout(r, 650)); // simulated store round-trip in test mode
+    }
+    let verified = false;
+    try {
+      const res = await fetch(API + '/api/iap/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ product: id, platform: PLAT, receipt: receipt, test: IAP_TEST }) });
+      const data = await res.json().catch(() => ({}));
+      verified = !!data.ok;
+    } catch (_) { verified = false; }
+    if (!verified && !IAP_TEST) { toast(L().shopFailed); return; }
+    grant(id);
+    track('iap', { product: id, test: IAP_TEST ? 1 : 0, p: PLAT });
+    renderShop(); renderSkins();
+    toast((IAP_TEST ? L().shopTestBought : L().shopBought) + ' ' + (p.name[lang] || p.name.de), true);
+    tone(660, .09, 'triangle', .14); tone(880, .14, 'triangle', .14, null, 0.09);
+  }
+  function restorePurchases() { toast(IAP_TEST ? L().shopRestoreTest : L().shopRestoreNone, false); renderShop(); }
+  $('btnShop').addEventListener('click', () => { $('btnShop').blur(); openShop(); });
+  $('shopClose').addEventListener('click', () => { $('shopClose').blur(); closePanel(); });
+  $('shopRestore').addEventListener('click', restorePurchases);
+  show($('btnShop'), !PORTAL);
+
+  // ---------- PWA: installation hints, service worker, automatic updates ----------
+  const isStandalone = () => { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (_) { return false; } };
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferredInstall = null;
+  function updateInstallBtn() { show($('btnInstall'), !PORTAL && !NATIVE && !isStandalone() && (!!deferredInstall || isIOS())); $('btnInstall').title = L().install; }
+  function openInstall() {
+    $('installTitle').textContent = L().installTitle;
+    $('installText').innerHTML = L().installHow + '<br><br>' + (isIOS() ? L().installIOS : L().installAndroid) + (deferredInstall ? '' : '<br><br>' + L().installDone);
+    show($('installGo'), !!deferredInstall); $('installGo').textContent = L().installGo; $('installClose').textContent = L().close;
+    show($('installPanel'), true);
+  }
+  $('btnInstall').addEventListener('click', () => { $('btnInstall').blur(); openInstall(); });
+  $('installClose').addEventListener('click', () => { $('installClose').blur(); show($('installPanel'), false); });
+  $('installGo').addEventListener('click', async () => {
+    if (!deferredInstall) return;
+    const ev = deferredInstall; deferredInstall = null;
+    try { ev.prompt(); await ev.userChoice; } catch (_) {}
+    updateInstallBtn(); show($('installPanel'), false);
+  });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; updateInstallBtn(); });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; updateInstallBtn(); toast(L().installInstalled, true); track('install', { p: 'web' }); });
+  if (isStandalone() && !store.get('installedTracked')) { store.set('installedTracked', '1'); track('install', { p: 'web' }); }
+  window.addEventListener('online', () => { if (state === 'menu') loadBoard(); });
+  window.addEventListener('offline', () => { if (state === 'menu') loadBoard(); });
+  updateInstallBtn();
+  if (NATIVE) {
+    try {
+      const AppP = window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (AppP) {
+        AppP.addListener('appStateChange', st => {
+          if (!st.isActive) { if (state === 'play' && mode !== 'tutorial') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; recordInput(); } }
+          else { last = 0; audio(); }
+        });
+        AppP.addListener('backButton', () => {
+          if (state === 'panel') closePanel();
+          else if ($('installPanel') && !$('installPanel').classList.contains('hidden')) show($('installPanel'), false);
+          else if (state === 'play' && mode !== 'tutorial') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; recordInput(); }
+          else if (state === 'paused') resume();
+          else if (state === 'over') toMenu();
+        });
+      }
+      const SB = window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+      if (SB) { try { SB.setOverlaysWebView({ overlay: true }); SB.setStyle({ style: 'DARK' }); } catch (_) {} }
+    } catch (_) {}
+  }
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !PORTAL && !NATIVE) {
+    let reloadingForUpdate = false;
+    const offerUpdate = () => { const b = $('upd'); b.textContent = L().updateReady; b.classList.add('on'); b.onclick = () => { reloadingForUpdate = true; navigator.serviceWorker.getRegistration().then(r => { if (r && r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); }).catch(() => location.reload()); }; };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadingForUpdate) location.reload(); });
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(reg => {
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate();
+        reg.addEventListener('updatefound', () => { const sw = reg.installing; if (!sw) return; sw.addEventListener('statechange', () => { if (sw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(); }); });
+        setInterval(() => { try { reg.update(); } catch (_) {} }, 30 * 60 * 1000);
+      }).catch(() => {});
+    });
+  }
+  // Crash / JS error counter (anonymous, no stack, no personal data; once per error message per session).
+  try {
+    const seenErr = {};
+    const reportErr = w => { try { const k = String(w || 'err').slice(0, 40); if (seenErr[k]) return; seenErr[k] = 1; track('err', { w: k }); } catch (_) {} };
+    window.addEventListener('error', ev => reportErr(ev && ev.message ? 'js' : 'res'));
+    window.addEventListener('unhandledrejection', () => reportErr('promise'));
+  } catch (_) {}
+  if (NATIVE) {
+    // Native install counter (once per device).
+    if (!store.get('installedTracked')) { store.set('installedTracked', '1'); track('install', { p: (window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'android') === 'ios' ? 'ios' : 'android' }); }
+  }
+  if (NATIVE && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+    try {
+      const AdMob = window.Capacitor.Plugins.AdMob;
+      AdMob.addListener('onRewarded', () => track('ad', { k: 'rewarded', p: PLAT }));
+      AdMob.addListener('onInterstitialShown', () => track('ad', { k: 'interstitial', p: PLAT }));
+      AdMob.addListener('rewardedVideoFailedToLoad', () => reportAdFail('rw'));
+    } catch (_) {}
+  }
+  function reportAdFail(k) { try { track('err', { w: 'ad_' + k }); } catch (_) {} }
   renderConsent();
   if (adsAllowed()) loadAds();
   renderMute();
@@ -1269,7 +1549,9 @@
   // First visit: short interactive tutorial.
   const autoTut = !store.get('tutorialDone') && !store.get('visited') && friendScore == null && !PORTAL;
   store.set('visited', '1');
-  if (autoTut) setTimeout(() => { if (state === 'menu') start('tutorial'); }, 500);
+  let autoMode = null; try { autoMode = new URLSearchParams(location.search).get('m'); } catch (_) {}
+  if (autoMode === 'daily' || autoMode === 'weekly' || autoMode === 'free' || autoMode === 'tutorial') setTimeout(() => { if (state === 'menu') start(autoMode); }, 250);
+  else if (autoTut) setTimeout(() => { if (state === 'menu') start('tutorial'); }, 500);
 })();
 </script>
 </body>

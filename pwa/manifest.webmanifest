@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "RINGFLUCHT – Neon-Arcade",
+  "short_name": "RINGFLUCHT",
+  "description": "Ein Tippen, zwei Seiten. Überlebe die Ringe im Neon-Look. Tageslauf, Wochenlauf, Bestenliste – auch offline spielbar.",
+  "lang": "de",
+  "dir": "ltr",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/marketing/screenshots/06-gameplay-mobile.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Gameplay: Drehe dich in die Lücke" },
+    { "src": "/marketing/screenshots/05-menu-mobile.png", "sizes": "390x844", "type": "image/png", "form_factor": "narrow", "label": "Menü mit Tages- und Wochenlauf" },
+    { "src": "/marketing/screenshots/01-menu-desktop.png", "sizes": "1280x720", "type": "image/png", "form_factor": "wide", "label": "RINGFLUCHT am Desktop" }
+  ],
+  "shortcuts": [
+    { "name": "Tageslauf", "short_name": "Tageslauf", "url": "/?m=daily", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Wochenlauf", "short_name": "Wochenlauf", "url": "/?m=weekly", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Freies Spiel", "short_name": "Freies Spiel", "url": "/?m=free", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

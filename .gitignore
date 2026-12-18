@@ -8,3 +8,13 @@ node_modules/
 site/
 marketing/videos/raw/
 marketing/videos/*.mp4
+
+mobile/node_modules/
+mobile/keystore/
+mobile/gradle-*.log
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+
+emulator.log
