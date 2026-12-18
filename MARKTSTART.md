@@ -5,6 +5,10 @@ Stand: Dezember 2026. Kurz und einfach.
 ## Was fertig ist
 
 - Spiel live: <https://8wby87vz5g-gif.github.io/ringflucht/>
+- **Auf itch.io veröffentlicht**: <https://ringflucht.itch.io/ringflucht>
+- itch.io-Seite: Titel, kurze und lange Beschreibung (DE/EN), Genre Action, 9 Tags, Cover-Bild, AI-Hinweis. Eingebettet im Browser mit 1280 × 720, Vollbild-Knopf und Handy-Unterstützung.
+- Preis auf itch.io: „$0 or donate“ (Spieler können freiwillig zahlen). **Hinweis:** Auf itch.io muss unter Konto-Einstellungen noch die Auszahlung eingerichtet werden, damit Spenden ankommen. Ohne das ist das Spiel trotzdem kostenlos spielbar.
+- Noch offen: Screenshots auf itch.io (2–4 echte Bilder vom Spiel).
 - Tages-Bestenliste läuft (Cloudflare Worker + D1)
 - Impressum und Datenschutz sind ausgefüllt
 - Werbung ist vorbereitet, aber aus (bis AdSense freigegeben ist)
@@ -18,7 +22,7 @@ Heute schon geändert für Portale:
 - Der Teilen-Link zeigt auch auf Portalen auf die öffentliche Seite (`https://8wby87vz5g-gif.github.io/ringflucht/?s=…`), nicht auf die Portal-Adresse.
 - Die Spielseite hat Vorschau-Daten (Open Graph), damit Links bei WhatsApp, Discord und Co. ein Bild zeigen.
 
-## Schritt 1: itch.io (geht sofort, ca. 10 Minuten)
+## Schritt 1: itch.io (erledigt)
 
 1. Konto auf <https://itch.io> anlegen. Der Name wird Teil deiner Adresse, z. B. `muray-ai.itch.io`.
 2. Oben auf „Upload new project“ (oder „Create new project“).
