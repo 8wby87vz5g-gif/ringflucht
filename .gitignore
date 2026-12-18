@@ -5,3 +5,4 @@ worker/.wrangler/
 .env.*
 !.env.example
 node_modules/
+site/

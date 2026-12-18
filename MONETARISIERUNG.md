@@ -1,6 +1,14 @@
 # RINGFLUCHT – Geld verdienen: was schon fertig ist und was du noch tun musst
 
-Stand: Dezember 2026. Kurz und einfach. Für den Marktstart siehe auch `MARKTSTART.md`.
+Stand: 18. Dezember 2026. Kurz und einfach. Für den Marktstart siehe auch `MARKTSTART.md`.
+
+## Update 18.12.2026
+
+- Eigene Domain ist da: <https://ringflucht.muray-d.de/>. Damit ist die wichtigste Hürde für AdSense weg.
+- Portal-Pakete für CrazyGames, GameDistribution, GamePix und Y8 liegen fertig in `dist/portals/` (ohne AdSense, mit Portal-SDK-Anbindung). Details: `PORTALE.md`.
+- Werbung bleibt aus (`ADS.client` ist leer). Es gibt keine erfundenen IDs und keine Einnahmen.
+- Bezahlfunktionen („Werbung entfernen“, Premium-Skins, Spenden) sind **noch nicht** technisch gebaut. Nötig wäre ein Stripe-Konto im Testmodus; das braucht deine Zustimmung.
+- Sponsoring: möglich als Text/Logo auf der Seite oder als benannter Tageslauf. Noch nichts eingebaut.
 
 ## Stand 18.12.2026
 

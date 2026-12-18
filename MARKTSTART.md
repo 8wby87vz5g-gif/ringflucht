@@ -1,6 +1,15 @@
 # RINGFLUCHT – Marktstart in einfachen Schritten
 
-Stand: Dezember 2026. Kurz und einfach.
+Stand: 18. Dezember 2026. Kurz und einfach.
+
+## Update 18.12.2026 (Launch 2.0)
+
+- **Neue eigene Adresse**: <https://ringflucht.muray-d.de/> (kostenlose Subdomain über Cloudflare Worker `ringflucht-web`). Die Hauptdomain `muray-d.de` wurde nicht verändert.
+- **Spiel erweitert**: Tutorial beim ersten Besuch, Wochenlauf mit eigener Bestenliste, 6 Farben (freischaltbar), 10 Erfolge, Deutsch/Englisch, Einstellungen (Ton, Bewegung reduzieren, hoher Kontrast, Sprache), Neon-Effekte, Tages-Challenges.
+- **Bestenliste abgesichert**: Spielsitzungen, Plausibilitätsprüfung, Einmalkanung, Namensfilter, Rate-Limiting → siehe `SICHERHEIT.md`.
+- **Portal-Pakete fertig**: `dist/portals/ringflucht-crazygames.zip`, `-gamedistribution.zip`, `-gamepix.zip`, `-y8.zip`, `-itch.zip` → siehe `PORTALE.md`.
+- **Screenshots und Werbebilder**: `marketing/screenshots/`, `marketing/promo/` → siehe `MARKETINGPAKET.md`.
+- **NEXUS-Status**: `NEXUS/ringflucht-status.md` und `.json`.
 
 ## Stand nach Browserless-Entfernung (18.12.2026)
 

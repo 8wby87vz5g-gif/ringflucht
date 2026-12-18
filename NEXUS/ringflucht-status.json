@@ -1,0 +1,55 @@
+{
+  "project": "RINGFLUCHT",
+  "updated": "2026-12-18",
+  "repo": "https://github.com/8wby87vz5g-gif/ringflucht",
+  "backupTag": "backup-vor-launch2",
+  "links": {
+    "domain": "https://ringflucht.muray-d.de/",
+    "githubPages": "https://8wby87vz5g-gif.github.io/ringflucht/",
+    "itchio": "https://ringflucht.itch.io/ringflucht",
+    "api": "https://ringflucht-api.luedeckemurat.workers.dev"
+  },
+  "deployments": {
+    "webWorker": "ringflucht-web (custom domain ringflucht.muray-d.de)",
+    "apiWorkerVersion": "48bcd5b2-2fe4-424d-a7be-d6aec2c81ea6",
+    "d1Database": "ringflucht-scores"
+  },
+  "publications": {
+    "ringflucht.muray-d.de": "live",
+    "githubPages": "live",
+    "itchio": "live (old build; update pending)",
+    "crazygames": "package ready, not submitted",
+    "gamedistribution": "package ready, not submitted",
+    "gamepix": "package ready, not submitted",
+    "y8": "package ready, not submitted",
+    "poki": "not started (exclusivity)"
+  },
+  "metrics": {
+    "visitors": null,
+    "players": null,
+    "runs": null,
+    "returningPlayers": null,
+    "adRevenueEur": 0,
+    "donationsEur": 0,
+    "note": "No analytics installed. Only leaderboard rows exist; test rows were removed."
+  },
+  "tests": {
+    "apiLocal": "16/16 passed",
+    "apiLive": "16/16 passed",
+    "gameSmoke": "24/24 passed",
+    "screenshots": "6 captured and reviewed"
+  },
+  "errors": [
+    "Portal adapters not tested against live portal SDKs",
+    "Docs MARKTSTART.md / MONETARISIERUNG.md partly describe old URL"
+  ],
+  "openTasks": [
+    "itch.io: upload dist/ringflucht-itch.zip and screenshots, set payout",
+    "AdSense + H5 Games Ads application, set ADS.client",
+    "Create portal accounts and submit packages (CrazyGames first)",
+    "Record 10 gameplay videos (scripts ready)",
+    "Social accounts and approval for posts",
+    "Optional: Cloudflare Web Analytics",
+    "Optional: Stripe test-mode ad-free/premium skins"
+  ]
+}
