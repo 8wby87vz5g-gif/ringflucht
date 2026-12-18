@@ -2,15 +2,21 @@
 // GET  /api/board?date=YYYY-MM-DD        -> top scores of that daily run
 // GET  /api/board?week=YYYY-Www          -> top scores of that weekly run
 // POST /api/session {day, mode}          -> opens a single-use game session (must be called when the run starts)
-// POST /api/score {sid, day, name, time} -> stores a score for a valid, unused session
+// POST /api/score {sid, day, name, time, events} -> replays the run on the server and stores the verified time
+// POST /api/event {e, v, m, d}           -> privacy-friendly usage counters (no IP, no cookies)
+// GET  /api/stats                        -> aggregate visitor/run numbers (today + total)
 //
 // Anti-cheat model:
-//  - A run only counts when it was started through /api/session. The session stores the server start time.
-//  - A score is accepted only if it is not longer than the real time elapsed since the session started (+1 s tolerance).
-//  - Every session can be used once (atomic update), so scores cannot be replayed or duplicated.
-//  - Sessions are bound to the hashed IP; scores are rate limited per IP.
+//  - Only runs started through /api/session count. The session stores the server start time.
+//  - Every score is re-simulated on the server: the ring sequence comes from the mode + period seed,
+//    the input timeline (left/right/none) comes from the client. The server computes the survival time
+//    itself and stores that value. A time that does not match the replay is rejected.
+//  - A score cannot be longer than the real time since the session started (+2.5 s tolerance).
+//  - Every session can be used once (atomic update). Sessions are bound to the hashed IP.
 //  - Names are cleaned and checked against a blocklist; links are rejected.
 //  - Rejected requests are counted in the abuse table (only a salted IP hash is stored).
+
+import { simulateRun } from './engine.js';
 
 const MAX_NAME = 16;
 const MIN_TIME = 0.1;
@@ -18,10 +24,12 @@ const MAX_TIME = 600;
 const TOP_N = 20;
 const MIN_GAP_MS = 10000;
 const MAX_PER_IP_PER_DAY = 80;
-const MIN_SESSION_GAP_MS = 1500;
+const MIN_SESSION_GAP_MS = 800;
 const MAX_SESSIONS_PER_IP_PER_DAY = 400;
 const SESSION_MAX_AGE_MS = 3 * 3600 * 1000;
-const ELAPSED_TOLERANCE_MS = 1000;
+const ELAPSED_TOLERANCE_MS = 2500;
+const TIME_MATCH_TOLERANCE = 0.5;
+const MAX_EVENTS_PER_IP_PER_DAY = 400;
 
 const BLOCKLIST = [
   'hitler', 'nazi', 'nigger', 'nigga', 'faggot', 'fick', 'fuck', 'scheisse', 'scheiße',
@@ -60,8 +68,6 @@ function json(data, status, o) {
   });
 }
 
-// Daily runs use a local date (YYYY-MM-DD), weekly runs an ISO week (YYYY-Www).
-// Accept +-1 period around UTC now so all time zones work.
 function isoWeek(d) {
   const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
   const dow = x.getUTCDay() || 7;
@@ -70,6 +76,8 @@ function isoWeek(d) {
   const week = Math.ceil(((x - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
   return y + '-W' + String(week).padStart(2, '0');
 }
+// Daily runs use a local date (YYYY-MM-DD), weekly runs an ISO week (YYYY-Www).
+// Accept +-1 period around UTC now so all time zones work.
 function periodOk(mode, day) {
   if (mode === 'daily') {
     if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
@@ -81,7 +89,7 @@ function periodOk(mode, day) {
   }
   if (mode === 'weekly') {
     if (typeof day !== 'string' || !/^\d{4}-W\d{2}$/.test(day)) return false;
-        const now = new Date();
+    const now = new Date();
     const cur = isoWeek(now);
     const prev = isoWeek(new Date(now.getTime() - 7 * 86400000));
     const next = isoWeek(new Date(now.getTime() + 7 * 86400000));
@@ -132,6 +140,15 @@ async function logAbuse(env, ipHash, reason, now) {
   } catch (_) {}
 }
 
+function utcDay() { return new Date().toISOString().slice(0, 10); }
+
+async function addMetric(env, day, metric, amount) {
+  await env.DB
+    .prepare('INSERT INTO metrics (day, metric, value) VALUES (?1, ?2, ?3) ON CONFLICT(day, metric) DO UPDATE SET value = value + ?3')
+    .bind(day, metric, amount)
+    .run();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -167,11 +184,11 @@ export default {
 
         const sid = crypto.randomUUID();
         await env.DB.prepare('INSERT INTO sessions (id, mode, day, start_ts, used, ip_hash) VALUES (?1, ?2, ?3, ?4, 0, ?5)').bind(sid, mode, day, now, ipHash).run();
-        // Occasional cleanup of old sessions and abuse rows.
         if (Math.random() < 0.05) {
           try {
             await env.DB.prepare('DELETE FROM sessions WHERE start_ts < ?1').bind(now - 2 * 86400000).run();
             await env.DB.prepare('DELETE FROM abuse WHERE ts < ?1').bind(now - 30 * 86400000).run();
+            await env.DB.prepare('DELETE FROM event_rate WHERE day < ?1').bind(utcDay().slice(0, 8) + '01').run();
           } catch (_) {}
         }
         return json({ ok: true, sid, mode, day, serverTime: now }, 201, o);
@@ -184,7 +201,7 @@ export default {
 
         const sid = typeof body.sid === 'string' ? body.sid : '';
         const day = body.day;
-        const time = Number(body.time);
+        const reported = Number(body.time);
         const now = Date.now();
         const ipHash = await sha('ringflucht|' + (request.headers.get('CF-Connecting-IP') || 'unknown'));
         const reject = async (error, status) => { await logAbuse(env, ipHash, error, now); return json({ error }, status, o); };
@@ -196,11 +213,18 @@ export default {
         const mode = sess.mode === 'weekly' ? 'weekly' : 'daily';
         if (sess.day !== day) return reject('day', 400);
         if (!periodOk(mode, day)) return reject('period', 400);
-        if (!Number.isFinite(time) || time < MIN_TIME || time > MAX_TIME) return reject('time', 400);
+        if (!Number.isFinite(reported) || reported < MIN_TIME || reported > MAX_TIME) return reject('time', 400);
         const elapsed = now - sess.start_ts;
-        const t = Math.round(time * 10) / 10;
+        const rT = Math.round(reported * 10) / 10;
         if (elapsed > SESSION_MAX_AGE_MS) return reject('expired', 400);
-        if (t * 1000 > elapsed + ELAPSED_TOLERANCE_MS) return reject('implausible', 400);
+        if (rT * 1000 > elapsed + ELAPSED_TOLERANCE_MS) return reject('implausible', 400);
+
+        // Server-side replay: the server rebuilds the run from seed + input timeline and uses its own time.
+        const sim = simulateRun(mode, day, body.events);
+        if (!sim.ok) return reject('replay', 400);
+        if (Math.abs(sim.time - rT) > TIME_MATCH_TOLERANCE) return reject('implausible', 400);
+        const t = sim.time;
+        if (t < MIN_TIME) return reject('time', 400);
 
         const cleaned = cleanName(body.name);
         if (cleaned.error) return reject('name', 400);
@@ -223,6 +247,59 @@ export default {
         const better = await env.DB.prepare('SELECT COUNT(DISTINCT name COLLATE NOCASE) AS c FROM scores WHERE mode = ?1 AND day = ?2 AND time < ?3').bind(mode, day, t).first();
         const rank = Math.min(b.total, ((better && better.c) || 0) + 1);
         return json({ ok: true, day, mode, name, time: t, rank, total: b.total, top: b.top }, 201, o);
+      }
+
+      if (request.method === 'POST' && url.pathname === '/api/event') {
+        let body;
+        try { body = await request.json(); } catch (_) { return json({ error: 'json' }, 400, o); }
+        if (!body || typeof body !== 'object') return json({ error: 'body' }, 400, o);
+        const ev = String(body.e || '');
+        const day = utcDay();
+        const now = Date.now();
+        const ipHash = await sha('ringflucht|ev|' + (request.headers.get('CF-Connecting-IP') || 'unknown'));
+        // Simple daily cap per IP so counters cannot be flooded.
+        const rl = await env.DB.prepare('INSERT INTO event_rate (ip_hash, day, c) VALUES (?1, ?2, 1) ON CONFLICT(ip_hash, day) DO UPDATE SET c = c + 1 RETURNING c').bind(ipHash, day).first();
+        if (rl && rl.c > MAX_EVENTS_PER_IP_PER_DAY) return json({ error: 'limit' }, 429, o);
+
+        const vid = typeof body.v === 'string' && body.v.length >= 6 && body.v.length <= 64 ? body.v : '';
+        const vhash = vid ? (await sha('ringflucht-v|' + vid)).slice(0, 32) : '';
+        const mode = ['daily', 'weekly', 'free', 'tutorial'].includes(body.m) ? body.m : '';
+
+        if (ev === 'view') {
+          await addMetric(env, day, 'views', 1);
+          if (vhash) {
+            const v = await env.DB.prepare('SELECT last_day, days FROM visitors WHERE vhash = ?1').bind(vhash).first();
+            if (!v) await env.DB.prepare('INSERT INTO visitors (vhash, first_day, last_day, days, runs) VALUES (?1, ?2, ?2, 1, 0)').bind(vhash, day).run();
+            else if (v.last_day !== day) await env.DB.prepare('UPDATE visitors SET last_day = ?2, days = days + 1 WHERE vhash = ?1').bind(vhash, day).run();
+            else await env.DB.prepare('UPDATE visitors SET last_day = last_day WHERE vhash = ?1').bind(vhash).run();
+          }
+        } else if (ev === 'start') {
+          await addMetric(env, day, 'starts', 1);
+          if (mode) await addMetric(env, day, 'start_' + mode, 1);
+        } else if (ev === 'run') {
+          const dur = Number(body.d);
+          if (!Number.isFinite(dur) || dur <= 0 || dur > MAX_TIME) return json({ error: 'd' }, 400, o);
+          await addMetric(env, day, 'runs', 1);
+          await addMetric(env, day, 'run_seconds', Math.round(Math.min(dur, MAX_TIME) * 10) / 10);
+          if (mode) await addMetric(env, day, 'runs_' + mode, 1);
+          if (vhash) await env.DB.prepare('UPDATE visitors SET runs = runs + 1 WHERE vhash = ?1').bind(vhash).run();
+        } else if (ev === 'share') {
+          await addMetric(env, day, 'shares', 1);
+        } else {
+          return json({ error: 'event' }, 400, o);
+        }
+        return json({ ok: true }, 202, o);
+      }
+
+      if (request.method === 'GET' && url.pathname === '/api/stats') {
+        const day = url.searchParams.get('date') || utcDay();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: 'date' }, 400, o);
+        const today = await env.DB.prepare('SELECT metric, value FROM metrics WHERE day = ?1').bind(day).all();
+        const total = await env.DB.prepare('SELECT metric, SUM(value) AS value FROM metrics GROUP BY metric').all();
+        const vis = await env.DB.prepare('SELECT COUNT(*) AS visitors, SUM(CASE WHEN days >= 2 THEN 1 ELSE 0 END) AS ret, SUM(CASE WHEN runs > 0 THEN 1 ELSE 0 END) AS players FROM visitors').first();
+        const toObj = rows => { const r = {}; for (const x of (rows || [])) r[x.metric] = x.value; return r; };
+        const mk = (o) => ({ views: o.views || 0, starts: o.starts || 0, runs: o.runs || 0, shares: o.shares || 0, runSeconds: Math.round((o.run_seconds || 0) * 10) / 10, avgRunSeconds: o.runs ? Math.round(((o.run_seconds || 0) / o.runs) * 10) / 10 : 0 });
+        return json({ ok: true, day, today: mk(toObj(today && today.results)), total: mk(toObj(total && total.results)), uniqueVisitors: (vis && vis.visitors) || 0, returningVisitors: (vis && vis.ret) || 0, players: (vis && vis.players) || 0 }, 200, o);
       }
 
       return json({ error: 'notfound' }, 404, o);

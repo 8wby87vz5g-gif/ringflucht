@@ -126,3 +126,11 @@ Anleitung steht in `MONETARISIERUNG.md`. Kurz:
 2. **Entscheidung zum Preis**: nur kostenlos, oder „Name your own price“?
 3. **AdSense + H5 Games Ads** beantragen (braucht dein Google-Konto).
 4. Später: eigene Domain kaufen (optional, aber gut für AdSense).
+
+## Stand 18.12.2026 (Revenue Mission 3.0)
+
+- Domain live: <https://ringflucht.muray-d.de/>; itch.io mit neuem ZIP und 5 Screenshots aktualisiert; GitHub Pages live.
+- Portal-Pakete fertig und gegen echte SDKs getestet (CrazyGames, GameDistribution, GamePix, Y8). Anmeldung und Absenden machen wir zusammen, sobald du bei den Portalen eingeloggt bist.
+- itch.io-Auszahlung: Seite `https://itch.io/dashboard/payouts` ist im Browser offen. Konto steht auf „Direkt an Sie“; PayPal-Konto verbinden („Verbinde dein PayPal-Konto“) oder Payoneer („Mit Payoneer verbinden“) – beides braucht deine Anmeldung. Nachteile/Fees stehen auf der Seite.
+- AdSense: Antrag für `ringflucht.muray-d.de` braucht dein Google-Konto; H5 Games Ads wird danach im AdSense-Konto beantragt. Werbung bleibt aus, bis Publisher-ID eingetragen und Einwilligung geklärt ist.
+- 20 Videos (10 Themen × DE/EN) fertig in `marketing/videos/`.

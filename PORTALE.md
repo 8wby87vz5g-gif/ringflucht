@@ -46,3 +46,12 @@ Die Portal-Adapter sind **nicht gegen die echten SDKs getestet**, weil dafür De
 - Y8: <https://developer.y8.com/> · <https://docs.y8.com/sdk/intro/>
 - itch.io: <https://itch.io/docs/creators/html5> · <https://itch.io/docs/creators/payments>
 - Google H5 Games Ads: <https://developers.google.com/ad-placement/docs/signup> · <https://developers.google.com/ad-placement/apis/adbreak> · <https://support.google.com/adsense/answer/12170421>
+
+## Stand 18.12.2026 (Revenue Mission 3.0)
+
+- **SDK-Korrekturen nach offizieller Doku:** GamePix lädt jetzt `https://integration.gamepix.com/sdk/v3/gamepix.sdk.js` (vorher falsche URL, 403) mit `GamePixConfig = { lifecycle: 'manual' }`, `GamePix.lifecycle.loading/loaded/gameStart`, `GamePix.ads.reward()/interstitial()`; Y8 lädt `https://cdn.y8.com/minimal-sdk/2-0/y8.min.js` und wartet auf `y8sdk.ready`, danach `y8.sdk().init({ appId, autoLogin:false }, { gameId, preloadAdBreaks, sound, onReady })`, Anzeigen über `showAd({type:'reward'|'next', ...})`. CrazyGames (`sdk.crazygames.com/crazygames-sdk-v3.js`) und GameDistribution (`html5.api.gamedistribution.com/main.min.js`) waren korrekt.
+- **Test gegen echte SDKs:** `node scripts/test-portal-sdks.mjs` lädt jede Portal-Variante in Chrome mit Netzwerk. Ergebnis **24/24 bestanden**: SDK geladen, Adapter aktiv, Footer-Links versteckt, Spiel startet ohne Portal-Konto, Werbeaufruf ohne Bereitschaft stürzt nicht ab, keine JS-Fehler. Nicht getestet: echte Anzeigen (dafür sind Konto/App-ID und Freigabe nötig).
+- **Portale neu gebaut** (`node tools/build-portals.mjs`): `dist/portals/ringflucht-*.zip` (5 Stück, je ca. 25 KB).
+- **Y8 braucht App-ID und Game-ID** aus dem Developer-Portal (nach Anmeldung). Dann neu bauen: `Y8_APP_ID=... Y8_GAME_ID=... node tools/build-portals.mjs`.
+- **Anmeldung nötig (Eigentümer):** CrazyGames, GameDistribution, GamePix, Y8 zeigen im Profil nur Anmelde-/Registrierungsseiten. Danach Einreichung mit den fertigen ZIPs; Vertragsbedingungen vor dem Absenden vorlegen.
+- **Poki:** nicht begonnen (Exklusivität).

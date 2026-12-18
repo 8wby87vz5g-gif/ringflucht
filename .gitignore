@@ -6,3 +6,5 @@ worker/.wrangler/
 !.env.example
 node_modules/
 site/
+marketing/videos/raw/
+marketing/videos/*.mp4

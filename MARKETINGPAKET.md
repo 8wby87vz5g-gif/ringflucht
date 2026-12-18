@@ -88,3 +88,11 @@ Regeln: keine gekauften Follower, keine Bots, keine Fake-Bewertungen, kein Spam 
 1. Social-Konten (TikTok/Instagram/YouTube-Shorts) – veröffentlichen erst nach deinem „Ja“.
 2. Videos selbst aufnehmen (OBS/Handy) oder mir ein Aufnahme-Tool freigeben.
 3. Musik-Auswahl (kostenlose Bibliothek) und Lizenz-Liste führen.
+
+## 7. Stand 18.12.2026 – zehn Videos sind fertig
+
+- **20 fertige MP4** in `marketing/videos/`: `ringflucht-01-…-de.mp4` bis `ringflucht-10-…-de.mp4` und die englischen Varianten `-en.mp4`.
+- Format: 1080×1920, H.264 + AAC, je ca. 15–28 s. Enthält echte Gameplay-Aufnahme (Playwright, echtes Spiel mit Bot-Eingaben), Hook in den ersten zwei Sekunden, Challenge-Einblendung, Untertitel, Zoom-Schnitte, Marke + `ringflucht.muray-d.de`, synthetisierte Musik und Treffer-/Erfolgstöne.
+- Erzeugt mit `node tools/record-videos.mjs all` (capture → raw WebM, encode → FFmpeg-Filter). Kostenlos, keine fremden Assets.
+- Für TikTok, Instagram Reels und YouTube Shorts geeignet (9:16). **Nichts veröffentlicht** – Freigabe des Eigentümers nötig.
+- Frühere Punkte 1–6 (Aufnahme-Tool, Musik-Auswahl) sind damit erledigt: Aufnahme läuft über Playwright + FFmpeg, Ton ist selbst synthetisiert.

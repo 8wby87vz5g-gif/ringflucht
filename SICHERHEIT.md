@@ -41,3 +41,11 @@ Die bei den Live-Tests erzeugten Testeinträge wurden danach aus D1 gelöscht.
 ## Spiel-Tests (`.freebuff/game-smoke.mjs`)
 
 Headless mit DOM-/Canvas-Attrappen: **24 von 24 bestanden** (Start, Bestenliste, Tutorial, Tageslauf mit Sitzung, Einsenden, Rang, Neustart mit neuer Sitzung, Sprache DE/EN, Skins, Erfolge, Einstellungen, Kontrast, reduzierte Bewegung, Wochenliste).
+
+## Stand 18.12.2026 (P6 – serverseitige Nachrechnung)
+
+- Der Server rechnet jeden Tages- und Wochenlauf selbst nach (`worker/src/engine.js`): Ringfolge aus Seed (Tag/Woche), Tipp-Zeitachse vom Client (max. 1500 Ereignisse, 120 Hz, max. 600 s), Überlebenszeit berechnet der Server. Gespeichert wird nur die selbst berechnete Zeit. Abweichung zur gemeldeten Zeit > 0,5 s → `replay` (abgelehnt).
+- Sitzung bleibt einmalig, an IP-Hash gebunden und nur für die echte Laufzeit gültig. Gefälschte Zeiten ohne passende Eingaben werden auch mit gültiger Sitzung abgelehnt.
+- „Zweite Chance“ gibt es nur im Freien Spiel; Tages-/Wochenläufe sind verifiziert.
+- Messung (P4): `/api/event` zählt view/start/run/share mit anonymer Kennung (serverseitig gehasht), `/api/stats` liefert Summen. IP nur als Hash für eine Spam-Bremse (`event_rate`), keine Analytics-Drittanbieter.
+- Tests: API lokal 26/26 (inkl. „forged time rejected by server replay“), Browser live 119/119, Portal-SDKs 24/24. Testeinträge (`Pruefbot%`) am 18.12. aus D1 gelöscht.

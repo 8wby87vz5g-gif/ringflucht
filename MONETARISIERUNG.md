@@ -73,3 +73,10 @@ Dafür braucht man ein Stripe-Konto und einen kleinen Server-Teil (Bezahlung pr�
 - Ohne Publisher-ID: kein Werbefenster, kein Werbe-Skript, keine „Zweite Chance“. Tageslauf-Zeit wird sofort gesendet.
 - Mit Publisher-ID (Testlauf mit Attrappe): Werbefenster erscheint; ohne Zustimmung lädt kein Skript; nach „Einverstanden“ lädt das Skript, nach „Ablehnen“ nicht; nach angesehenem Clip gibt es genau eine zweite Chance; die Zeit wird erst nach dem endgültigen Ende gesendet; bei Abbruch des Clips oder leerem Clip gibt es keine zweite Chance.
 - **Nicht geprüft**: echte Google-Anzeigen (dafür fehlt die Publisher-ID) und das Aussehen der neuen Fenster im Browser.
+
+## Stand 18.12.2026
+
+- Tatsächliche Einnahmen: **0 €** über alle Kanäle (keine Werbung aktiv, keine Verkäufe, keine Auszahlung eingerichtet).
+- itch.io-Auszahlung: `https://itch.io/dashboard/payouts` – aktuell Modus „Direkt an Sie“. Optionen: PayPal verbinden oder Payoneer verbinden (beide mit Anmeldung durch den Eigentümer). Für „Collected by itch.io“ später: Steuer-Interview und Auszahlung ab 5 USD, Bearbeitung 7–14 Tage.
+- AdSense/H5 Games Ads: Publisher-ID fehlt weiterhin; Antrag nur mit Google-Konto des Eigentümers möglich. Keine Ausgaben.
+- Echte Reichweitenzahlen: `GET /api/stats` (aktuell nur eigene Aufrufe/Tests, keine echten Besucherzahlen).
