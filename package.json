@@ -1,0 +1,14 @@
+{
+  "name": "ringflucht",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test:browser": "node scripts/browser-test.mjs",
+    "test:browser:headed": "node scripts/browser-test.mjs --headed",
+    "build:portals": "node tools/build-portals.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

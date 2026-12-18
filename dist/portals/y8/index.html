@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060d">
+<meta name="description" content="RINGFLUCHT – Ein Tippen, zwei Seiten. Überlebe die Ringe so lange wie möglich. Täglich neuer Tageslauf, Wochenlauf und Bestenliste. Kostenlos im Browser spielen.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RINGFLUCHT">
+<meta property="og:title" content="RINGFLUCHT – Ein-Tipp-Arcade im Neon-Look">
+<meta property="og:description" content="Ein Tippen. Zwei Seiten. Kein Ende. Überlebe die Ringe so lange wie möglich. Jeden Tag eine neue Bestenliste.">
+<meta property="og:url" content="https://ringflucht.muray-d.de/">
+<meta property="og:image" content="https://ringflucht.muray-d.de/marketing/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ringflucht.muray-d.de/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%239db7ff' stroke-width='6' stroke-dasharray='92 34'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23ff3d81'/%3E%3C/svg%3E">
+<title>RINGFLUCHT – Neon-Arcade: Ein Tippen, zwei Seiten</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"RINGFLUCHT","url":"https://ringflucht.muray-d.de/","image":"https://ringflucht.muray-d.de/marketing/og.jpg","description":"Ein-Tipp-Arcade: Drehe dich um die Ringe, triff die Lücke und überlebe so lange wie möglich. Tageslauf, Wochenlauf und Bestenliste.","genre":["Arcade","Action","Casual"],"gamePlatform":["Web browser","HTML5"],"applicationCategory":"Game","operatingSystem":"Any","inLanguage":["de","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"MURAY AI Agency"}}
+</script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #04060d; overflow: hidden; overscroll-behavior: none; }
+  body { font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #eef2ff; user-select: none; -webkit-user-select: none; }
+  #c { position: fixed; inset: 0; display: block; touch-action: none; }
+  .hidden { display: none !important; }
+
+  #hud { position: fixed; left: 0; right: 0; top: 0; padding: calc(10px + env(safe-area-inset-top)) 14px 0; pointer-events: none; z-index: 5; }
+  .hudRow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+  #hudMode { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; opacity: .65; font-weight: 700; }
+  #hudTime { font-size: 2.4rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 18px rgba(120,160,255,.6); }
+  #hudBest { text-align: center; margin-top: 4px; font-size: .85rem; opacity: .7; font-variant-numeric: tabular-nums; }
+  .iconBtn { justify-self: end; pointer-events: auto; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.07); color: #fff; font-size: 1.1rem; cursor: pointer; }
+  .iconBtn.sm { width: 40px; height: 40px; font-size: 1rem; }
+
+  .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+    text-align: center; background: radial-gradient(circle at 50% 45%, rgba(12,18,44,.62), rgba(4,6,13,.88));
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); overflow-y: auto; }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
+  .logo { font-size: clamp(2.6rem, 11vw, 4.6rem); font-weight: 900; letter-spacing: .04em; line-height: .95; }
+  .logo span { background: linear-gradient(90deg, #ff3d81, #ffd23f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tag { margin: 0; font-size: 1rem; opacity: .82; max-width: 30ch; }
+  .btn { width: min(320px, 84vw); min-height: 56px; border-radius: 18px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08);
+    color: #fff; font: inherit; font-size: 1.12rem; font-weight: 800; cursor: pointer; padding: 12px 18px; transition: transform .08s ease, background .15s ease; touch-action: manipulation; }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: linear-gradient(135deg, #ff3d81, #ff8a3d); border-color: transparent; box-shadow: 0 10px 30px rgba(255,61,129,.35); }
+  .btn.ghost { background: transparent; border-color: transparent; opacity: .78; min-height: 46px; font-weight: 700; }
+  .btn.small { width: auto; min-height: 44px; padding: 8px 16px; font-size: .95rem; border-radius: 14px; flex: 1 1 auto; }
+  .banner { max-width: 320px; padding: 9px 16px; border-radius: 14px; background: rgba(255,210,63,.14); border: 1px solid rgba(255,210,63,.45); color: #ffe9a8; font-weight: 700; font-size: .95rem; }
+  .banner.hot { background: rgba(255,61,129,.16); border-color: rgba(255,61,129,.55); color: #ffd0e0; }
+  .bigTime { font-size: clamp(4rem, 20vw, 7rem); font-weight: 900; line-height: .9; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, #9db7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bigTime small { font-size: .35em; margin-left: .15em; font-weight: 800; }
+  .stats { font-size: .9rem; opacity: .82; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  .hint { font-size: .85rem; opacity: .62; line-height: 1.6; margin: 2px 0 0; }
+  .topRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .pill { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); color: #fff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+  .pill:active { transform: scale(.96); }
+  .nameRow { display: flex; align-items: center; gap: 8px; font-size: .95rem; }
+  .nameRow span { opacity: .72; font-weight: 700; }
+  .nameRow input { width: 150px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 700; padding: 0 12px; text-align: center; user-select: text; -webkit-user-select: text; outline: none; }
+  .nameRow input:focus { border-color: #ffd23f; }
+  .nameRow input::placeholder { color: rgba(255,255,255,.4); }
+  .board { width: min(320px, 84vw); text-align: left; }
+  .boardTabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+  .boardTabs button { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; cursor: pointer; opacity: .65; }
+  .boardTabs button.on { opacity: 1; background: rgba(255,61,129,.22); border-color: rgba(255,61,129,.6); }
+  .boardList { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+  .boardList li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 10px; font-size: .95rem; }
+  .boardList li:nth-child(1) { background: rgba(255,210,63,.16); color: #ffe9a8; font-weight: 800; }
+  .boardList li:nth-child(2), .boardList li:nth-child(3) { background: rgba(255,255,255,.07); font-weight: 700; }
+  .boardList li.me { outline: 1px solid rgba(255,61,129,.75); }
+  .boardList .rk { opacity: .65; font-weight: 800; }
+  .boardList .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .boardList .tm { font-weight: 800; }
+  .boardNote { text-align: center; font-size: .82rem; opacity: .65; margin-top: 4px; }
+
+  .panel { width: min(360px, 88vw); max-height: 78vh; overflow-y: auto; padding: 18px 16px; border-radius: 22px; background: rgba(14,20,44,.96); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 12px 40px rgba(0,0,0,.5); display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .panel h2 { margin: 0 0 2px; font-size: 1.25rem; text-align: center; }
+  .setRow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.06); font-weight: 700; font-size: .95rem; }
+  .setRow button { min-width: 74px; min-height: 38px; border-radius: 12px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 800; font-size: .88rem; cursor: pointer; }
+  .setRow button.on { background: rgba(34,211,238,.25); border-color: rgba(34,211,238,.7); }
+  .skinGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .skin { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: #fff; font: inherit; font-size: .86rem; font-weight: 800; cursor: pointer; text-align: left; }
+  .skin .dot { width: 26px; height: 26px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 12px currentColor; }
+  .skin small { display: block; font-weight: 600; opacity: .65; font-size: .74rem; }
+  .skin.sel { border-color: #ffd23f; background: rgba(255,210,63,.14); }
+  .skin.locked { opacity: .55; }
+  .achList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .achList li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: .88rem; }
+  .achList li .ic { font-size: 1.2rem; width: 26px; text-align: center; }
+  .achList li b { display: block; }
+  .achList li small { opacity: .65; }
+  .achList li.done { background: rgba(34,211,238,.13); border: 1px solid rgba(34,211,238,.4); }
+  .achList li.todo { opacity: .55; }
+
+  #tutHint { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; max-width: 86vw;
+    padding: 12px 18px; border-radius: 16px; background: rgba(14,20,44,.92); border: 1px solid rgba(255,210,63,.55); color: #ffe9a8; font-weight: 800; font-size: 1rem; text-align: center; }
+
+  .consent { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); z-index: 40; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 18px; background: rgba(14,20,44,.97); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 12px 40px rgba(0,0,0,.5); font-size: .9rem; line-height: 1.45; }
+  .consent p { margin: 0; }
+  .consentBtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .btn.revive { background: linear-gradient(135deg, #22d3ee, #4f7dff); border-color: transparent; box-shadow: 0 10px 30px rgba(34,211,238,.3); }
+  .linkBtn { background: none; border: 0; padding: 6px 4px; color: #9db7ff; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+  .foot { margin: 2px 0 0; font-size: .8rem; opacity: .8; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .foot a { color: #9db7ff; }
+  #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
+    opacity: 0; transition: opacity .2s, transform .2s; z-index: 50; max-width: 88vw; text-align: center; pointer-events: none; }
+  #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.ach { bottom: calc(84px + env(safe-area-inset-bottom)); background: #12324a; border-color: rgba(34,211,238,.6); }
+
+  /* High contrast mode */
+  body.hc .overlay { background: rgba(2,3,8,.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  body.hc .btn, body.hc .panel, body.hc .setRow, body.hc .skin, body.hc .consent, body.hc .pill { border-color: #fff; }
+  body.hc .btn.ghost { opacity: 1; border-color: #fff; }
+  body.hc .hint, body.hc .stats, body.hc .tag, body.hc .boardNote { opacity: 1; }
+  body.hc .boardList li { background: rgba(255,255,255,.12); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hudRow">
+    <div id="hudMode">Freies Spiel</div>
+    <div id="hudTime">0,0</div>
+    <button id="mute" class="iconBtn" aria-label="Ton an oder aus">🔊</button>
+  </div>
+  <div id="hudBest">Bestzeit 0,0 s</div>
+</div>
+<div id="tutHint" class="hidden" role="status"></div>
+
+<div id="menu" class="overlay">
+  <div class="topRow">
+    <button id="btnLang" class="pill" aria-label="Sprache wechseln">🌐 EN</button>
+    <button id="btnAch" class="pill">🏆 <span id="achCount">0/10</span></button>
+    <button id="btnSkins" class="pill">🎨</button>
+    <button id="btnSettings" class="pill">⚙️</button>
+  </div>
+  <div class="logo">RING<span>FLUCHT</span></div>
+  <p class="tag" id="tagline"></p>
+  <div id="challenge" class="banner hidden"></div>
+  <button id="btnDaily" class="btn primary">▶ Tageslauf</button>
+  <button id="btnWeekly" class="btn">🗓️ Wochenlauf</button>
+  <button id="btnTutorial" class="btn">Anleitung</button>
+  <button id="btnFree" class="btn">Freies Spiel</button>
+  <label class="nameRow"><span id="nameLabel"></span><input id="nameInput" maxlength="16" placeholder="Spieler" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <div id="board" class="board">
+    <div class="boardTabs"><button id="tabDaily" class="on"></button><button id="tabWeekly"></button></div>
+    <ol id="boardList" class="boardList"></ol>
+    <div id="boardNote" class="boardNote"></div>
+  </div>
+  <div id="stats" class="stats"></div>
+  <p class="hint" id="hintText"></p>
+  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a><button id="adPrefs" class="linkBtn hidden"></button></p>
+</div>
+
+<div id="over" class="overlay hidden">
+  <div id="overMode" class="tag"></div>
+  <div class="bigTime"><span id="overTime">0,0</span><small>s</small></div>
+  <div id="overBest" class="banner hidden"></div>
+  <div id="overFriend" class="banner hidden"></div>
+  <div id="overStats" class="stats"></div>
+  <div id="lbMine" class="stats"></div>
+  <div id="reviveMsg" class="stats"></div>
+  <button id="btnRevive" class="btn revive hidden">Zweite Chance – Werbeclip ansehen</button>
+  <button id="lbRetry" class="btn ghost hidden">Zeit erneut senden</button>
+  <button id="btnAgain" class="btn primary">Nochmal</button>
+  <button id="btnShare" class="btn">Teilen</button>
+  <button id="btnMenu" class="btn ghost">Menü</button>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="logo">PAUSE</div>
+  <button id="btnResume" class="btn primary">Weiter</button>
+  <button id="btnQuit" class="btn ghost">Zum Menü</button>
+</div>
+
+<div id="settings" class="overlay hidden">
+  <div class="panel">
+    <h2 id="setTitle">Einstellungen</h2>
+    <div class="setRow"><span id="setSoundLbl">Ton</span><button id="setSound"></button></div>
+    <div class="setRow"><span id="setMotionLbl">Bewegung reduzieren</span><button id="setMotion"></button></div>
+    <div class="setRow"><span id="setContrastLbl">Hoher Kontrast</span><button id="setContrast"></button></div>
+    <div class="setRow"><span id="setLangLbl">Sprache</span><button id="setLang">DE</button></div>
+    <button id="setClose" class="btn primary"></button>
+  </div>
+</div>
+
+<div id="skinsPanel" class="overlay hidden">
+  <div class="panel">
+    <h2 id="skinsTitle">Farben</h2>
+    <div id="skinGrid" class="skinGrid"></div>
+    <button id="skinsClose" class="btn primary"></button>
+  </div>
+</div>
+
+<div id="achPanel" class="overlay hidden">
+  <div class="panel">
+    <h2 id="achTitle">Erfolge</h2>
+    <ul id="achList" class="achList"></ul>
+    <button id="achClose" class="btn primary"></button>
+  </div>
+</div>
+
+<div id="consent" class="consent hidden" role="dialog" aria-label="Werbe-Einstellungen">
+  <p id="consentText"></p>
+  <div class="consentBtns">
+    <button id="consentYes" class="btn primary small">Einverstanden</button>
+    <button id="consentNo" class="btn small">Ablehnen</button>
+    <a href="datenschutz.html" class="linkBtn" id="consentLink">Datenschutz</a>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>(function(){
+  function loadScript(src, ok){ return new Promise(function(res){ if (ok()) return res(true); var s=document.createElement('script'); s.src=src; s.async=true; s.onload=function(){res(true)}; s.onerror=function(){res(false)}; document.head.appendChild(s); }); }
+  function safe(fn){ try{ return fn(); }catch(e){} }
+
+  var sdk=null;
+  // Y8 SDK API varies by account version. Everything is guarded: without SDK the game stays playable, ads stay off.
+  loadScript('https://cdn.y8.com/sdk/y8-sdk.js', function(){ return !!window.Y8; }).then(function(){ sdk=window.Y8||null; });
+  function ad(type){ return new Promise(function(resolve){
+    try{
+      if(!sdk) return resolve(false);
+      if(type==='rewarded'&&sdk.ads&&sdk.ads.showRewarded){ Promise.resolve(sdk.ads.showRewarded()).then(function(r){resolve(r!==false)}).catch(function(){resolve(false)}); }
+      else if(type==='interstitial'&&sdk.ads&&sdk.ads.showInterstitial){ Promise.resolve(sdk.ads.showInterstitial()).then(function(){resolve(true)}).catch(function(){resolve(false)}); }
+      else resolve(false);
+    }catch(e){ resolve(false); }
+  }); }
+  window.RingfluchtPortal={ hideExternalLinks:true, loadingDone:function(){}, gameplayStart:function(){}, gameplayEnd:function(){},
+    rewarded:function(){ return ad('rewarded'); }, interstitial:function(){ return ad('interstitial'); } };
+})();</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const cv = $('c'), ctx = cv.getContext('2d');
+  const menu = $('menu'), over = $('over'), pauseEl = $('pause'), hud = $('hud'), toastEl = $('toast');
+  const hudMode = $('hudMode'), hudTime = $('hudTime'), hudBest = $('hudBest');
+  const overMode = $('overMode'), overTime = $('overTime'), overBest = $('overBest'), overFriend = $('overFriend'), overStats = $('overStats');
+  const statsEl = $('stats'), challengeEl = $('challenge');
+  const nameInput = $('nameInput'), boardEl = $('board'), boardList = $('boardList'), boardNote = $('boardNote'), lbMine = $('lbMine'), lbRetry = $('lbRetry');
+  const API = 'https://ringflucht-api.luedeckemurat.workers.dev';
+  // Base URL for share links. On portals the game runs in an iframe, so use the public page instead.
+  const PUBLIC_URL = 'https://ringflucht.muray-d.de/';
+  const PORTAL = window.RingfluchtPortal || null; // set by portal builds (CrazyGames, GameDistribution, GamePix, Y8)
+  if (PORTAL && PORTAL.hideExternalLinks) { $('foot').classList.add('hidden'); }
+  function shareBase() {
+    const h = (location.hostname || '').toLowerCase();
+    if (location.protocol === 'https:' && !/(^|\.)(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone)$/.test(h)) return location.origin + location.pathname;
+    return PUBLIC_URL;
+  }
+  // Google H5 Games Ads (AdSense). Put the publisher ID here (e.g. 'ca-pub-1234567890123456') to turn ads on. Empty = ads off.
+  const ADS = { client: '', test: false, frequencyHint: '30s' };
+  const consentEl = $('consent'), consentYes = $('consentYes'), consentNo = $('consentNo'), adPrefs = $('adPrefs');
+  const btnRevive = $('btnRevive'), reviveMsg = $('reviveMsg');
+
+  // ---------- Helpers ----------
+  const store = {
+    get(k) { try { return localStorage.getItem('ringflucht.v1.' + k); } catch (_) { return null; } },
+    set(k, v) { try { localStorage.setItem('ringflucht.v1.' + k, String(v)); } catch (_) {} }
+  };
+  const num = k => { const n = parseFloat(store.get(k)); return Number.isFinite(n) ? n : 0; };
+  const str = k => store.get(k) || '';
+  const wrap = a => a - Math.round(a / (Math.PI * 2)) * Math.PI * 2;
+  const mod = (a, m) => ((a % m) + m) % m;
+  const dateStr = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const yesterStr = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dateStr(d); };
+  function isoWeek(d = new Date()) {
+    const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dow = x.getUTCDay() || 7;
+    x.setUTCDate(x.getUTCDate() + 4 - dow);
+    const y = x.getUTCFullYear();
+    const week = Math.ceil(((x - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return y + '-W' + String(week).padStart(2, '0');
+  }
+  const prevWeek = () => isoWeek(new Date(Date.now() - 7 * 86400000));
+  function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  let toastTimer = 0;
+  function toast(msg, ach) {
+    toastEl.textContent = msg; toastEl.classList.add('on'); toastEl.classList.toggle('ach', !!ach);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.classList.remove('on'); toastEl.classList.remove('ach'); }, ach ? 4200 : 2600);
+  }
+  const mqReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let reduceMotion = store.get('rmotion') != null ? store.get('rmotion') === '1' : !!mqReduce;
+  let highContrast = store.get('contrast') === '1';
+
+  // ---------- Languages ----------
+  const STR = {
+    de: {
+      tagline: 'Ein Tippen. Zwei Seiten. Kein Ende.', daily: '▶ Tageslauf', weekly: '🗓️ Wochenlauf', tutorial: 'Wie spielen?', free: 'Freies Spiel',
+      nameLabel: 'Dein Name', namePh: 'Spieler', boardDaily: 'Heute', boardWeekly: 'Diese Woche',
+      boardEmptyDay: 'Noch keine Zeiten heute. Sei der Erste!', boardEmptyWeek: 'Noch keine Zeiten diese Woche. Sei der Erste!',
+      boardLoading: 'Lade Bestenliste …', boardError: 'Bestenliste gerade nicht erreichbar.', boardPlayers: 'Spieler', boardPlayersWeek: 'Spieler diese Woche',
+      stats: (b, d, s) => 'Bestzeit: <b>' + b + '</b><br>Tagesbestzeit: <b>' + d + '</b>' + (s > 0 ? ' · Serie: <b>' + s + (s === 1 ? ' Tag' : ' Tage') + '</b>' : ''),
+      hint: 'Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.<br>Tages- und Wochenlauf kommen automatisch in die Bestenliste.',
+      privacy: 'Datenschutz', imprint: 'Impressum', adPrefs: 'Werbe-Einstellungen',
+      hudFree: 'Freies Spiel', hudDaily: 'Tageslauf', hudWeekly: 'Wochenlauf', hudTutorial: 'Anleitung',
+      bestShort: 'Bestzeit', bestTime: (v) => 'Bestzeit ' + v + ' s', newBest: 'Neue Bestzeit!', newDaily: 'Neue Tagesbestzeit!', newWeekly: 'Neue Wochenbestzeit!',
+      overDaily: 'Tageslauf', overWeekly: 'Wochenlauf', overTutorial: 'Anleitung',
+      friendBanner: (v) => 'Freund schaffte ' + v + ' s. Schlag das!', friendWon: (v) => 'Freund geschlagen! (' + v + ' s)', friendLost: (v, d) => 'Freund: ' + v + ' s – nur ' + d + ' s gefehlt',
+      again: 'Nochmal', share: 'Teilen', menuBtn: 'Menü', retry: 'Zeit erneut senden',
+      shareLabelDaily: 'RINGFLUCHT Tageslauf', shareLabelWeekly: 'RINGFLUCHT Wochenlauf', shareLabelFree: 'RINGFLUCHT Freies Spiel',
+      shareText: (l, v) => l + ': ' + v + ' s überlebt! Schaffst du mehr?', copied: 'Text kopiert – jetzt teilen!',
+      sending: 'Sende Zeit an die Bestenliste …', rankOf: (r, n) => 'Platz ' + r + ' von ' + n + ' in der Bestenliste',
+      rateWait: 'Zu schnell nacheinander. Bitte gleich nochmal senden.', lbError: 'Bestenliste gerade nicht erreichbar.', lbNoSession: 'Runde ohne Server gestartet. Zeit kann nicht gesendet werden.',
+      paused: 'PAUSE', resume: 'Weiter', quit: 'Zum Menü',
+      revive: 'Zweite Chance – Werbeclip ansehen', reviveLoading: 'Werbung lädt …', reviveNotReady: 'Werbung ist noch nicht bereit. Versuch es gleich nochmal.',
+      reviveDismissed: 'Clip nicht zu Ende gesehen. Keine zweite Chance.', reviveNoAd: 'Kein Werbeclip verfügbar. Versuch es gleich nochmal.', reviveError: 'Werbung gerade nicht möglich.',
+      consentText: 'Wir möchten Werbung zeigen, damit RINGFLUCHT kostenlos bleibt. Mit „Einverstanden“ erlaubst du, dass dabei Daten an Google übertragen und gespeichert werden. Du kannst ablehnen und trotzdem spielen.',
+      consentYes: 'Einverstanden', consentNo: 'Ablehnen',
+      settings: 'Einstellungen', sound: 'Ton', on: 'AN', off: 'AUS', reduceMotion: 'Bewegung reduzieren', highContrast: 'Hoher Kontrast', language: 'Sprache', close: 'Fertig',
+      skins: 'Farben', skinsTitle: 'Farben & Skins', achTitle: 'Erfolge', locked: 'Gesperrt', selected: 'Gewählt', skUnlockBest: (v) => 'Ab ' + v + ' s Bestzeit', skUnlockStreak: (v) => 'Ab ' + v + ' Tagen Serie', skUnlockRuns: (v) => 'Ab ' + v + ' Runden',
+      achUnlocked: (n) => 'Erfolg freigeschaltet: ' + n,
+      tutStep1: 'Tippe links oder rechts, um dich zu drehen.', tutStep2: 'Dreh dich in die Lücke im Ring!', tutStep3: 'Super! Weiche den Ringen aus.', tutHit: 'Autsch! Triff immer die Lücke.', tutDone: 'Anleitung geschafft! Viel Spaß!',
+      knapp: 'KNAPP!'
+    },
+    en: {
+      tagline: 'One tap. Two sides. No end.', daily: '▶ Daily Run', weekly: '🗓️ Weekly Run', tutorial: 'How to play', free: 'Free Play',
+      nameLabel: 'Your name', namePh: 'Player', boardDaily: 'Today', boardWeekly: 'This week',
+      boardEmptyDay: 'No times today yet. Be the first!', boardEmptyWeek: 'No times this week yet. Be the first!',
+      boardLoading: 'Loading leaderboard …', boardError: 'Leaderboard not reachable right now.', boardPlayers: 'players', boardPlayersWeek: 'players this week',
+      stats: (b, d, s) => 'Best time: <b>' + b + '</b><br>Daily best: <b>' + d + '</b>' + (s > 0 ? ' · Streak: <b>' + s + (s === 1 ? ' day' : ' days') + '</b>' : ''),
+      hint: 'Tap left or right · or ← → / A D<br>Survive the rings as long as you can.<br>Daily and weekly runs go to the leaderboard automatically.',
+      privacy: 'Privacy', imprint: 'Legal notice', adPrefs: 'Ad settings',
+      hudFree: 'Free Play', hudDaily: 'Daily Run', hudWeekly: 'Weekly Run', hudTutorial: 'Tutorial',
+      bestShort: 'Best', bestTime: (v) => 'Best ' + v + ' s', newBest: 'New best time!', newDaily: 'New daily best!', newWeekly: 'New weekly best!',
+      overDaily: 'Daily Run', overWeekly: 'Weekly Run', overTutorial: 'Tutorial',
+      friendBanner: (v) => 'A friend scored ' + v + ' s. Beat that!', friendWon: (v) => 'Friend beaten! (' + v + ' s)', friendLost: (v, d) => 'Friend: ' + v + ' s – only ' + d + ' s short',
+      again: 'Again', share: 'Share', menuBtn: 'Menu', retry: 'Send time again',
+      shareLabelDaily: 'RINGFLUCHT daily run', shareLabelWeekly: 'RINGFLUCHT weekly run', shareLabelFree: 'RINGFLUCHT free play',
+      shareText: (l, v) => l + ': survived ' + v + ' s! Can you beat that?', copied: 'Text copied – now share it!',
+      sending: 'Sending time to the leaderboard …', rankOf: (r, n) => 'Rank ' + r + ' of ' + n + ' on the leaderboard',
+      rateWait: 'Too fast in a row. Please send again in a moment.', lbError: 'Leaderboard not reachable right now.', lbNoSession: 'Run started without server. Time cannot be sent.',
+      paused: 'PAUSED', resume: 'Resume', quit: 'To menu',
+      revive: 'Second chance – watch ad clip', reviveLoading: 'Ad loading …', reviveNotReady: 'Ad is not ready yet. Try again in a moment.',
+      reviveDismissed: 'Clip not watched to the end. No second chance.', reviveNoAd: 'No ad clip available. Try again in a moment.', reviveError: 'Ad not possible right now.',
+      consentText: 'We want to show ads so RINGFLUCHT stays free. With “Agree” you allow data to be sent to Google and stored. You can decline and still play.',
+      consentYes: 'Agree', consentNo: 'Decline',
+      settings: 'Settings', sound: 'Sound', on: 'ON', off: 'OFF', reduceMotion: 'Reduce motion', highContrast: 'High contrast', language: 'Language', close: 'Done',
+      skins: 'Colors', skinsTitle: 'Colors & skins', achTitle: 'Achievements', locked: 'Locked', selected: 'Selected', skUnlockBest: (v) => 'From ' + v + ' s best time', skUnlockStreak: (v) => 'From ' + v + ' day streak', skUnlockRuns: (v) => 'From ' + v + ' runs',
+      achUnlocked: (n) => 'Achievement unlocked: ' + n,
+      tutStep1: 'Tap left or right to turn.', tutStep2: 'Turn into the gap in the ring!', tutStep3: 'Great! Dodge the rings.', tutHit: 'Ouch! Always hit the gap.', tutDone: 'Tutorial done! Have fun!',
+      knapp: 'CLOSE!'
+    }
+  };
+  let lang = str('lang') || ((navigator.language || 'de').toLowerCase().startsWith('de') ? 'de' : 'en');
+  const L = () => STR[lang] || STR.de;
+  const fmt = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', lang === 'de' ? ',' : '.');
+  const round1 = v => Math.round(v * 10) / 10;
+
+  // ---------- Skins ----------
+  const WC_BASE = [
+    { fill: '#ff2e7e', edge: '#ff9cc4' },
+    { fill: '#18c8e8', edge: '#a5f0ff' },
+    { fill: '#ffc21a', edge: '#ffe89a' }
+  ];
+  const SKINS = [
+    { id: 'neon', name: { de: 'Neon', en: 'Neon' }, player: '#ffffff', dot: '#ffd23f', trail: '#ffb44d', core: '#9db7ff', walls: WC_BASE, unlock: null },
+    { id: 'gold', name: { de: 'Gold', en: 'Gold' }, player: '#fff6cc', dot: '#ffc21a', trail: '#ffd23f', core: '#ffd23f', walls: [{ fill: '#c98a00', edge: '#ffe89a' }, { fill: '#ffb300', edge: '#fff3c4' }, { fill: '#8a5a00', edge: '#ffd77a' }], unlock: { type: 'best', v: 15 } },
+    { id: 'ice', name: { de: 'Eis', en: 'Ice' }, player: '#ffffff', dot: '#a5f0ff', trail: '#7fe3ff', core: '#e0f7ff', walls: [{ fill: '#2b8cff', edge: '#bfe6ff' }, { fill: '#22d3ee', edge: '#e0fbff' }, { fill: '#6d7dff', edge: '#d4dcff' }], unlock: { type: 'best', v: 25 } },
+    { id: 'toxic', name: { de: 'Gift', en: 'Toxic' }, player: '#f4ffd0', dot: '#8dff3d', trail: '#b6ff4d', core: '#c6ff6b', walls: [{ fill: '#39d41a', edge: '#c9ff9a' }, { fill: '#8dff3d', edge: '#eaffd0' }, { fill: '#0f9f6a', edge: '#8dffd0' }], unlock: { type: 'streak', v: 3 } },
+    { id: 'magma', name: { de: 'Magma', en: 'Magma' }, player: '#fff0d0', dot: '#ff6a00', trail: '#ff8a3d', core: '#ffb44d', walls: [{ fill: '#ff5a1f', edge: '#ffc09a' }, { fill: '#ff2e7e', edge: '#ffb0d0' }, { fill: '#b3001b', edge: '#ff9a8a' }], unlock: { type: 'runs', v: 30 } },
+    { id: 'rainbow', name: { de: 'Regenbogen', en: 'Rainbow' }, player: '#ffffff', dot: '#ff3d81', trail: '#ffd23f', core: '#9db7ff', walls: WC_BASE, unlock: { type: 'best', v: 45 } }
+  ];
+  function skinUnlocked(s) {
+    if (!s.unlock) return true;
+    if (s.unlock.type === 'best') return Math.max(num('best'), num('dailyBest'), num('weeklyBest')) >= s.unlock.v;
+    if (s.unlock.type === 'streak') return num('streak') >= s.unlock.v;
+    if (s.unlock.type === 'runs') return num('runs') >= s.unlock.v;
+    return false;
+  }
+  function currentSkin() { const id = str('skin'); return SKINS.find(s => s.id === id) || SKINS[0]; }
+  function skinUnlockText(s) {
+    if (!s.unlock) return '';
+    if (s.unlock.type === 'best') return L().skUnlockBest(s.unlock.v);
+    if (s.unlock.type === 'streak') return L().skUnlockStreak(s.unlock.v);
+    return L().skUnlockRuns(s.unlock.v);
+  }
+
+  // ---------- Achievements ----------
+  const ACH = [
+    { id: 'first', ic: '🎮', name: { de: 'Erster Versuch', en: 'First try' }, desc: { de: 'Spiele eine Runde.', en: 'Finish one run.' }, test: s => s.runs >= 1 },
+    { id: 't10', ic: '⏱️', name: { de: 'Zehn Sekunden', en: 'Ten seconds' }, desc: { de: 'Überlebe 10 Sekunden.', en: 'Survive 10 seconds.' }, test: s => s.bestAny >= 10 },
+    { id: 't20', ic: '⚡', name: { de: 'Zwanzig Sekunden', en: 'Twenty seconds' }, desc: { de: 'Überlebe 20 Sekunden.', en: 'Survive 20 seconds.' }, test: s => s.bestAny >= 20 },
+    { id: 't30', ic: '🔥', name: { de: 'Dreißig Sekunden', en: 'Thirty seconds' }, desc: { de: 'Überlebe 30 Sekunden.', en: 'Survive 30 seconds.' }, test: s => s.bestAny >= 30 },
+    { id: 't45', ic: '👑', name: { de: 'Meister', en: 'Master' }, desc: { de: 'Überlebe 45 Sekunden.', en: 'Survive 45 seconds.' }, test: s => s.bestAny >= 45 },
+    { id: 'near5', ic: '😅', name: { de: 'Knapp vorbei', en: 'Close call' }, desc: { de: '5 knappe Lücken in einer Runde.', en: '5 close gaps in one run.' }, test: s => s.nearRun >= 5 },
+    { id: 'streak3', ic: '📅', name: { de: 'Serie', en: 'Streak' }, desc: { de: '3 Tage in Folge Tageslauf.', en: 'Daily run 3 days in a row.' }, test: s => s.streak >= 3 },
+    { id: 'streak7', ic: '🏅', name: { de: 'Woche komplett', en: 'Full week' }, desc: { de: '7 Tage in Folge Tageslauf.', en: 'Daily run 7 days in a row.' }, test: s => s.streak >= 7 },
+    { id: 'runs30', ic: '🌀', name: { de: 'Dranbleiber', en: 'Persistent' }, desc: { de: 'Spiele 30 Runden.', en: 'Play 30 runs.' }, test: s => s.runs >= 30 },
+    { id: 'friend', ic: '🤝', name: { de: 'Freund geschlagen', en: 'Friend beaten' }, desc: { de: 'Schlag die Zeit eines Freundes.', en: 'Beat a friend’s time.' }, test: s => s.friendBeaten }
+  ];
+  function achStats(extra) {
+    return Object.assign({
+      runs: num('runs'), streak: num('streak'), nearRun: 0, friendBeaten: false,
+      bestAny: Math.max(num('best'), num('dailyBest'), num('weeklyBest'))
+    }, extra || {});
+  }
+  function checkAchievements(extra) {
+    const s = achStats(extra);
+    let newly = [];
+    for (const a of ACH) {
+      if (store.get('ach.' + a.id) === '1') continue;
+      if (a.test(s)) { store.set('ach.' + a.id, '1'); newly.push(a); }
+    }
+    if (newly.length) {
+      renderAchCount();
+      toast(L().achUnlocked(newly[0].name[lang] || newly[0].name.de) + (newly.length > 1 ? ' (+' + (newly.length - 1) + ')' : ''), true);
+      if (newly.length > 1) tone(1046, .12, 'triangle', .12);
+    }
+    return newly;
+  }
+  function achCount() { return ACH.filter(a => store.get('ach.' + a.id) === '1').length; }
+  function renderAchCount() { $('achCount').textContent = achCount() + '/' + ACH.length; }
+
+  // ---------- Sound ----------
+  let ac = null, muted = str('mute') === '1';
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (_) {} }
+    return ac;
+  }
+  function tone(freq, dur, type = 'sine', vol = 0.15, slideTo, delay = 0) {
+    if (muted) return;
+    const a = audio(); if (!a) return;
+    try {
+      const t0 = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (_) {}
+  }
+  const muteBtn = $('mute');
+  function renderMute() { muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.setAttribute('aria-label', L().sound + ': ' + (muted ? L().off : L().on)); }
+  muteBtn.addEventListener('click', () => { muted = !muted; store.set('mute', muted ? '1' : '0'); renderMute(); renderSettings(); if (!muted) { audio(); tone(600, .08, 'triangle', .12); } });
+
+  // ---------- Canvas ----------
+  let W = 0, H = 0, cx = 0, cy = 0, R = 0, dpr = 1, bgFill = null, glowFill = null;
+  function resize() {
+    W = window.innerWidth; H = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = W / 2; cy = H / 2; R = Math.min(W, H) * 0.37;
+    bgFill = ctx.createLinearGradient(0, 0, 0, H);
+    bgFill.addColorStop(0, highContrast ? '#02040a' : '#0a0f22'); bgFill.addColorStop(1, '#04060d');
+    glowFill = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.7);
+    glowFill.addColorStop(0, 'rgba(60,90,200,0.30)'); glowFill.addColorStop(0.35, 'rgba(40,60,140,0.10)'); glowFill.addColorStop(1, 'rgba(0,0,0,0)');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Game constants ----------
+  const PR = 0.70;          // player orbit (fraction of R)
+  const PTOL = 0.05;        // radial tolerance
+  const PHALF = 0.085;      // player half width in radians
+  const PSPEED = 4.2;       // player turn speed rad/s
+  const WC = WC_BASE;
+
+  // ---------- State ----------
+  let state = 'menu';       // menu | play | over | paused | panel
+  let mode = 'free';        // free | daily | weekly | tutorial
+  let t = 0, pAng = -Math.PI / 2, rnd = Math.random;
+  let walls = [], wallCount = 0, prevGc = -Math.PI / 2, spawnT = 0.8;
+  let shake = 0, flash = 0, nearT = 0, nearRun = 0, overT = 0, overShown = false;
+  let trail = [], clock = 0, last = 0, runId = 0;
+  let revived = false, adBusy = false, adsLoaded = false, invuln = 0, pendingDaily = null, lastScore = 0, lastScoreMeta = null;
+  let friendScore = null, panelReturn = 'menu';
+  let tutMoved = false, tutPassed = 0, tutHit = 0;
+  let boardTab = 'daily', boardSeq = 0;
+  let portalInterstitialRuns = 0;
+  const ptrs = new Map();
+  const keys = { left: false, right: false };
+  const px = () => cx + Math.cos(pAng) * PR * R;
+  const py = () => cy + Math.sin(pAng) * PR * R;
+  const show = (el, on) => el.classList.toggle('hidden', !on);
+  if (highContrast) document.body.classList.add('hc');
+
+  try {
+    const p = new URLSearchParams(location.search).get('s');
+    if (p != null) { const n = parseFloat(p); if (Number.isFinite(n) && n > 0 && n < 10000) friendScore = round1(n); }
+  } catch (_) {}
+
+  // ---------- Particles (fixed pool) ----------
+  const P_MAX = 220, parts = [];
+  for (let i = 0; i < P_MAX; i++) parts.push({ alive: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 2, col: '#fff' });
+  function burst(x, y, n, cols, power) {
+    let spawned = 0;
+    for (let i = 0; i < P_MAX && spawned < n; i++) {
+      const p = parts[i]; if (p.alive) continue;
+      const a = Math.random() * Math.PI * 2, sp = power * (0.2 + Math.random() * 0.9);
+      p.alive = true; p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+      p.max = p.life = 0.4 + Math.random() * 0.55; p.size = 2 + Math.random() * 4;
+      p.col = cols[(Math.random() * cols.length) | 0]; spawned++;
+    }
+  }
+
+  // ---------- Stats / menu UI ----------
+  function todayBest() { return store.get('dailyDate') === dateStr() ? num('dailyBest') : 0; }
+  function weekBest() { return store.get('weeklyDate') === isoWeek() ? num('weeklyBest') : 0; }
+  function renderStats() {
+    const best = num('best'), dBest = todayBest(), streak = num('streak');
+    statsEl.innerHTML = L().stats(fmt(best) + ' s', fmt(dBest) + ' s', streak);
+  }
+  function renderChallenge() {
+    if (friendScore != null && !PORTAL) { challengeEl.textContent = L().friendBanner(fmt(friendScore)); challengeEl.classList.remove('hidden'); }
+    else challengeEl.classList.add('hidden');
+  }
+  function renderHudBest() { hudBest.textContent = L().bestTime(fmt(num('best'))); }
+  function renderTutHint() {
+    const el = $('tutHint');
+    if (mode !== 'tutorial' || state !== 'play') { el.classList.add('hidden'); return; }
+    let msg;
+    if (tutHit > 0) msg = L().tutHit;
+    else if (!tutMoved) msg = L().tutStep1;
+    else if (tutPassed < 2) msg = L().tutStep2;
+    else msg = L().tutStep3;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  // ---------- Online sessions (anti-cheat) ----------
+  let sessionPromise = null, sessionData = null;
+  function periodFor(m) { return m === 'weekly' ? isoWeek() : dateStr(); }
+  function openSession(m) {
+    const md = m === 'weekly' ? 'weekly' : 'daily';
+    const day = periodFor(md);
+    sessionData = null;
+    const go = () => fetch(API + '/api/session', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mode: md, day: day })
+    }).then(async res => {
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.sid) { const e = new Error(j.error || ('http ' + res.status)); e.code = j.error; e.status = res.status; throw e; }
+      sessionData = { sid: j.sid, mode: md, day: j.day };
+      return sessionData;
+    });
+    sessionPromise = go().catch(err => {
+      if (err && err.status === 429) return new Promise(r => setTimeout(r, 900)).then(go);
+      sessionPromise = null; throw err;
+    }).catch(() => null);
+    return sessionPromise;
+  }
+
+  // ---------- Flow ----------
+  function start(m) {
+    flushPending();
+    if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
+    audio();
+    mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
+    revived = false; invuln = 0; adBusy = false;
+    walls.length = 0; wallCount = 0; prevGc = -Math.PI / 2; spawnT = m === 'tutorial' ? 1.3 : 0.8;
+    ptrs.clear(); keys.left = false; keys.right = false;
+    shake = 0; flash = 0; nearT = 0; nearRun = 0; trail.length = 0; overShown = false; runId++;
+    tutMoved = false; tutPassed = 0; tutHit = 0;
+    if (m === 'daily') { rnd = mulberry32(hash('ringflucht|daily|' + dateStr())); openSession('daily'); }
+    else if (m === 'weekly') { rnd = mulberry32(hash('ringflucht|weekly|' + isoWeek())); openSession('weekly'); }
+    else if (m === 'tutorial') { rnd = mulberry32(12345); }
+    else rnd = Math.random;
+    show(menu, false); show(over, false); show(pauseEl, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false);
+    reviveMsg.textContent = ''; show(btnRevive, false);
+    hud.classList.remove('hidden');
+    hudMode.textContent = m === 'daily' ? L().hudDaily : m === 'weekly' ? L().hudWeekly : m === 'tutorial' ? L().hudTutorial : L().hudFree;
+    hudTime.textContent = lang === 'de' ? '0,0' : '0.0';
+    renderHudBest(); renderTutHint();
+    try { if (location.search) history.replaceState(null, '', location.pathname); } catch (_) {}
+    tone(392, .09, 'triangle', .15); tone(587, .12, 'triangle', .15, null, 0.09);
+    if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} }
+  }
+  function toMenu() {
+    flushPending();
+    state = 'menu'; walls.length = 0; trail.length = 0; ptrs.clear(); keys.left = false; keys.right = false;
+    reviveMsg.textContent = ''; show(btnRevive, false);
+    $('tutHint').classList.add('hidden');
+    show(over, false); show(pauseEl, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); show(menu, true); hud.classList.add('hidden');
+    renderStats(); renderChallenge(); renderAchCount(); loadBoard();
+  }
+  function die() {
+    if (mode === 'tutorial') {
+      tutHit = 1.1; shake = 0.3; tone(180, .18, 'sawtooth', .1);
+      renderTutHint();
+      return;
+    }
+    state = 'over'; overT = 0.55; overShown = false;
+    shake = reduceMotion ? 0.25 : 1; flash = reduceMotion ? 0.25 : 1;
+    burst(px(), py(), 64, ['#ffffff', '#ffd23f', '#ff3d81', '#22d3ee'], 340);
+    tone(260, .5, 'sawtooth', .22, 60);
+    if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
+    reviveMsg.textContent = ''; show(btnRevive, false); show(lbRetry, false); lbMine.textContent = '';
+
+    const rT = round1(t);
+    const runs = num('runs') + 1; store.set('runs', runs);
+    const prevBest = num('best');
+    const newBest = t > prevBest + 0.04;
+    if (newBest) store.set('best', rT);
+
+    let newDaily = false, newWeekly = false;
+    if (mode === 'daily') {
+      const today = dateStr();
+      let dBest = todayBest();
+      if (t > dBest + 0.04) { dBest = rT; store.set('dailyBest', dBest); store.set('dailyDate', today); newDaily = true; }
+      const lastD = str('lastDaily');
+      if (lastD !== today) { const st = (lastD === yesterStr()) ? num('streak') + 1 : 1; store.set('streak', st); store.set('lastDaily', today); }
+    }
+    if (mode === 'weekly') {
+      const wk = isoWeek();
+      let wBest = weekBest();
+      if (t > wBest + 0.04) { wBest = rT; store.set('weeklyBest', wBest); store.set('weeklyDate', wk); newWeekly = true; }
+    }
+
+    const label = mode === 'daily' ? L().overDaily + ' · ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' · ' + isoWeek() : L().overFree;
+    overMode.textContent = label;
+    overTime.textContent = fmt(t);
+
+    if (newBest || newDaily || newWeekly) {
+      overBest.textContent = newDaily ? L().newDaily : newWeekly ? L().newWeekly : L().newBest;
+      overBest.classList.add('hot'); overBest.classList.remove('hidden');
+    } else {
+      overBest.textContent = L().bestTime(fmt(num('best')));
+      overBest.classList.remove('hot'); overBest.classList.remove('hidden');
+    }
+
+    const friendBeaten = friendScore != null && t > friendScore;
+    if (friendScore != null) {
+      overFriend.classList.remove('hidden');
+      if (friendBeaten) { overFriend.textContent = L().friendWon(fmt(friendScore)); overFriend.classList.add('hot'); }
+      else { overFriend.textContent = L().friendLost(fmt(friendScore), fmt(friendScore - t)); overFriend.classList.remove('hot'); }
+    } else overFriend.classList.add('hidden');
+
+    const streak = num('streak');
+    overStats.innerHTML = (mode === 'daily' ? L().stats(fmt(num('best')) + ' s', fmt(todayBest()) + ' s', streak) : L().stats(fmt(num('best')) + ' s', fmt(mode === 'weekly' ? weekBest() : todayBest()) + ' s', streak));
+
+    if (newBest) { tone(660, .09, 'triangle', .14, null, 0.34); tone(880, .14, 'triangle', .14, null, 0.44); }
+    renderHudBest();
+    if (mode === 'daily') pendingDaily = { time: rT, mode: 'daily', day: dateStr() };
+    else if (mode === 'weekly') pendingDaily = { time: rT, mode: 'weekly', day: isoWeek() };
+    else pendingDaily = null;
+
+    checkAchievements({ nearRun: nearRun, friendBeaten: friendBeaten });
+
+    const canRevive = !revived && (adsAllowed() || !!PORTAL);
+    if (canRevive) show(btnRevive, true);
+    else flushPending();
+
+    // Optional interstitial of the portal SDK (not on daily/weekly top runs before the score is sent, not in free play spam).
+    if (PORTAL && PORTAL.interstitial && !revived && mode === 'free') {
+      portalInterstitialRuns++;
+      if (portalInterstitialRuns % 3 === 0) { setTimeout(() => { try { PORTAL.interstitial(); } catch (_) {} }, 900); }
+    }
+  }
+  function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} } } }
+  function openPanel(id) {
+    panelReturn = state === 'menu' ? 'menu' : 'menu';
+    state = 'panel'; show(menu, false);
+    show($('settings'), id === 'settings'); show($('skinsPanel'), id === 'skins'); show($('achPanel'), id === 'ach');
+    if (id === 'settings') renderSettings();
+    if (id === 'skins') renderSkins();
+    if (id === 'ach') renderAch();
+  }
+  function closePanel() { show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); toMenu(); }
+
+  // ---------- Input ----------
+  cv.addEventListener('pointerdown', e => {
+    if (state !== 'play') return;
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+    ptrs.set(e.pointerId, e.clientX < W / 2 ? 'L' : 'R');
+    if (mode === 'tutorial') { tutMoved = true; renderTutHint(); }
+  });
+  cv.addEventListener('pointermove', e => {
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, e.clientX < W / 2 ? 'L' : 'R');
+  });
+  const ptrUp = e => ptrs.delete(e.pointerId);
+  cv.addEventListener('pointerup', ptrUp);
+  cv.addEventListener('pointercancel', ptrUp);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; if (state === 'play') { e.preventDefault(); if (mode === 'tutorial') { tutMoved = true; renderTutHint(); } } }
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; if (state === 'play') { e.preventDefault(); if (mode === 'tutorial') { tutMoved = true; renderTutHint(); } } }
+    else if (e.code === 'Escape') {
+      if (state === 'panel') { e.preventDefault(); closePanel(); }
+      else if (state === 'play' && mode !== 'tutorial') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; }
+    }
+    else if (e.code === 'Space' || e.code === 'Enter') {
+      if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
+      if (e.repeat) return;
+      if (state === 'menu') { e.preventDefault(); start('free'); }
+      else if (state === 'over' && overT <= 0) { e.preventDefault(); start(mode); }
+      else if (state === 'paused') { e.preventDefault(); resume(); }
+    }
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (state === 'play' && mode !== 'tutorial') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} } } }
+    else last = 0;
+  });
+
+  const blurBtn = b => b.addEventListener('click', () => b.blur());
+  ['btnDaily', 'btnWeekly', 'btnTutorial', 'btnFree', 'btnAgain', 'btnShare', 'btnMenu', 'btnResume', 'btnQuit', 'btnLang', 'btnAch', 'btnSkins', 'btnSettings'].forEach(id => blurBtn($(id)));
+  $('btnDaily').addEventListener('click', () => start('daily'));
+  $('btnWeekly').addEventListener('click', () => start('weekly'));
+  $('btnTutorial').addEventListener('click', () => start('tutorial'));
+  $('btnFree').addEventListener('click', () => start('free'));
+  $('btnAgain').addEventListener('click', () => start(mode === 'tutorial' ? 'tutorial' : mode));
+  $('btnMenu').addEventListener('click', toMenu);
+  $('btnQuit').addEventListener('click', toMenu);
+  $('btnResume').addEventListener('click', resume);
+  $('btnShare').addEventListener('click', async () => {
+    const label = mode === 'daily' ? L().shareLabelDaily + ' ' + dateStr() : mode === 'weekly' ? L().shareLabelWeekly + ' ' + isoWeek() : L().shareLabelFree;
+    const txt = L().shareText(label, fmt(t));
+    const url = shareBase().split('?')[0].split('#')[0] + '?s=' + round1(t);
+    try {
+      if (navigator.share) { await navigator.share({ title: 'RINGFLUCHT', text: txt, url }); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt + ' ' + url); toast(L().copied); return; }
+      toast(txt + ' ' + url);
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      toast(txt + ' ' + url);
+    }
+  });
+  $('tabDaily').addEventListener('click', () => { boardTab = 'daily'; renderBoardTabs(); loadBoard(); });
+  $('tabWeekly').addEventListener('click', () => { boardTab = 'weekly'; renderBoardTabs(); loadBoard(); });
+  $('btnLang').addEventListener('click', () => setLang(lang === 'de' ? 'en' : 'de'));
+  $('btnSettings').addEventListener('click', () => openPanel('settings'));
+  $('btnSkins').addEventListener('click', () => openPanel('skins'));
+  $('btnAch').addEventListener('click', () => openPanel('ach'));
+  $('setClose').addEventListener('click', closePanel);
+  $('skinsClose').addEventListener('click', closePanel);
+  $('achClose').addEventListener('click', closePanel);
+  $('setSound').addEventListener('click', () => { muted = !muted; store.set('mute', muted ? '1' : '0'); renderMute(); renderSettings(); if (!muted) { audio(); tone(600, .08, 'triangle', .12); } });
+  $('setMotion').addEventListener('click', () => { reduceMotion = !reduceMotion; store.set('rmotion', reduceMotion ? '1' : '0'); renderSettings(); });
+  $('setContrast').addEventListener('click', () => { highContrast = !highContrast; store.set('contrast', highContrast ? '1' : '0'); document.body.classList.toggle('hc', highContrast); resize(); renderSettings(); });
+  $('setLang').addEventListener('click', () => setLang(lang === 'de' ? 'en' : 'de'));
+
+  // ---------- Spawning ----------
+  function spawnWall() {
+    if (mode === 'tutorial') {
+      const gc = -Math.PI / 2 + (wallCount % 2 === 0 ? 0.5 : -0.5);
+      walls.push({ r: 1.55 * R, thick: 0.14 * R, gapHalf: 0.78, gc, rot: 0, rotSpeed: 0, speed: 0.26 * R, color: wallCount % 3, passed: false, margin: 9, fade: 1 });
+      prevGc = gc; wallCount++;
+      return;
+    }
+    const diff = Math.min(1, t / 50);
+    const speed = (0.38 + 0.44 * diff) * R;
+    const thick = 0.17 * R;
+    const gapHalf = 0.52 - 0.24 * diff;
+    const maxDelta = 1.10;
+    let gc = prevGc + (rnd() * 2 - 1) * maxDelta;
+    gc = -Math.PI / 2 + mod(gc + Math.PI / 2, Math.PI * 2);
+    const dir = wallCount % 2 === 0 ? 1 : -1;
+    const rotSpeed = (wallCount < 3 || rnd() < 0.35) ? 0 : dir * (0.18 + 0.45 * diff);
+    walls.push({ r: 1.55 * R, thick, gapHalf, gc, rot: 0, rotSpeed, speed, color: wallCount % 3, passed: false, margin: 9, fade: 1 });
+    prevGc = gc; wallCount++;
+  }
+
+  // ---------- Update ----------
+  function update(dt) {
+    for (let i = 0; i < P_MAX; i++) {
+      const p = parts[i]; if (!p.alive) continue;
+      p.life -= dt; if (p.life <= 0) { p.alive = false; continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 380 * dt;
+      const damp = Math.max(0, 1 - 1.4 * dt); p.vx *= damp; p.vy *= damp;
+    }
+    for (let i = trail.length - 1; i >= 0; i--) { trail[i].life -= dt; if (trail[i].life <= 0) trail.splice(i, 1); }
+    shake = Math.max(0, shake - dt * 2.6);
+    flash = Math.max(0, flash - dt * 3.0);
+    nearT = Math.max(0, nearT - dt);
+    if (tutHit > 0) { tutHit = Math.max(0, tutHit - dt); if (tutHit === 0) renderTutHint(); }
+
+    if (state === 'play') {
+      t += dt;
+      let d = 0;
+      if (keys.left) d -= 1; if (keys.right) d += 1;
+      for (const s of ptrs.values()) { if (s === 'L') d -= 1; else if (s === 'R') d += 1; }
+      if (d > 1) d = 1; if (d < -1) d = -1;
+      pAng += d * PSPEED * dt;
+      if (invuln > 0) invuln -= dt;
+
+      spawnT -= dt;
+      if (spawnT <= 0) { spawnWall(); spawnT += (mode === 'tutorial' ? 1.5 : 0.80) * R / walls[walls.length - 1].speed; }
+
+      const pr = PR * R, bandOut = pr + PTOL * R, bandIn = pr - PTOL * R;
+      for (let i = 0; i < walls.length; i++) {
+        const w = walls[i];
+        w.rot += w.rotSpeed * dt;
+        w.r -= w.speed * dt;
+        const rOut = w.r + w.thick;
+        if (w.r < bandOut && rOut > bandIn) {
+          const margin = w.gapHalf - PHALF - Math.abs(wrap(pAng - (w.gc + w.rot)));
+          if (margin < w.margin) w.margin = margin;
+          if (margin < 0 && invuln <= 0) {
+            if (mode === 'tutorial') {
+              if (tutHit <= 0) { tutHit = 1.1; shake = 0.3; tone(180, .18, 'sawtooth', .1); burst(px(), py(), 10, ['#ffffff', '#ff3d81'], 160); renderTutHint(); }
+            } else { die(); return; }
+          }
+        }
+        if (!w.passed && rOut < bandIn) {
+          w.passed = true;
+          if (mode === 'tutorial') {
+            tutPassed++;
+            tone(660, .07, 'triangle', .1);
+            burst(px(), py(), 12, ['#22d3ee', '#ffffff'], 140);
+            renderTutHint();
+            if (tutPassed >= 4) { store.set('tutorialDone', '1'); toast(L().tutDone, true); tone(784, .1, 'triangle', .14, null, 0.08); tone(1046, .16, 'triangle', .14, null, 0.18); toMenu(); return; }
+          } else if (w.margin < 0.09) {
+            nearT = 0.45; nearRun++;
+            if (shake < 0.25) shake = 0.25;
+            tone(1400, 0.06, 'square', 0.05);
+            burst(px(), py(), 8, ['#ffe9a8', '#ffffff'], 120);
+          } else {
+            tone(880 + wallCount * 3, 0.045, 'sine', 0.045);
+            burst(px(), py(), 4, [WC[w.color].edge, '#ffffff'], 90);
+          }
+        }
+        if (rOut < 0.36 * R) w.fade = Math.max(0, (rOut - 0.26 * R) / (0.10 * R));
+      }
+      walls = walls.filter(w => w.fade > 0);
+
+      trail.push({ a: pAng, life: 0.22 });
+      const shown = fmt(t);
+      if (hudTime.textContent !== shown) hudTime.textContent = shown;
+    } else if (state === 'over') {
+      overT -= dt;
+      if (overT <= 0 && !overShown) { overShown = true; show(over, true); }
+    }
+  }
+
+  // ---------- Draw ----------
+  function draw() {
+    const sk = currentSkin();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = bgFill; ctx.fillRect(0, 0, W, H);
+    if (!highContrast) { ctx.fillStyle = glowFill; ctx.fillRect(0, 0, W, H); }
+
+    let sx = 0, sy = 0;
+    if (shake > 0 && !reduceMotion) { sx = (Math.random() * 2 - 1) * shake * 11; sy = (Math.random() * 2 - 1) * shake * 11; }
+    ctx.save(); ctx.translate(sx, sy);
+
+    // orbit rings + rotating decor
+    ctx.strokeStyle = highContrast ? 'rgba(255,255,255,0.4)' : 'rgba(120,150,255,0.16)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, PR * R, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 0.34 * R, 0, Math.PI * 2); ctx.stroke();
+    if (!reduceMotion && state !== 'menu') {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(clock * 0.12); ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = 'rgba(120,150,255,0.12)'; ctx.lineWidth = 1;
+      ctx.setLineDash([6, 14]); ctx.beginPath(); ctx.arc(0, 0, 0.90 * R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // core with glow
+    const pulse = 1 + 0.06 * Math.sin(clock * 5) * (state === 'play' ? 1 : 0.6);
+    ctx.save();
+    if (!reduceMotion) { ctx.shadowColor = sk.core; ctx.shadowBlur = 22; }
+    ctx.beginPath(); ctx.arc(cx, cy, 0.20 * R * pulse, 0, Math.PI * 2); ctx.fillStyle = '#132a5c'; ctx.fill();
+    ctx.strokeStyle = sk.core; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, 0.08 * R * pulse, 0, Math.PI * 2); ctx.fillStyle = sk.core; ctx.fill();
+
+    // menu decor
+    if (state === 'menu' || state === 'panel') {
+      const rot = reduceMotion ? 0 : clock * 0.25;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 3; i++) {
+        const a0 = i * Math.PI * 2 / 3 + 0.18, a1 = (i + 1) * Math.PI * 2 / 3 - 0.18;
+        ctx.beginPath(); ctx.arc(0, 0, 0.64 * R, a0, a1); ctx.arc(0, 0, 0.47 * R, a1, a0, true); ctx.closePath();
+        ctx.fillStyle = sk.walls[i % sk.walls.length].fill; ctx.fill();
+      }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // walls glow
+    for (const w of walls) {
+      const rOut = w.r + w.thick, rIn = Math.max(0.21 * R, w.r);
+      if (rOut <= rIn) continue;
+      const gc = w.gc + w.rot;
+      const a0 = gc + w.gapHalf, a1 = gc + Math.PI * 2 - w.gapHalf;
+      const cols = sk.walls[w.color % sk.walls.length];
+      ctx.globalAlpha = Math.max(0, Math.min(1, w.fade));
+      ctx.save();
+      if (!reduceMotion) { ctx.shadowColor = cols.fill; ctx.shadowBlur = 16; }
+      ctx.beginPath(); ctx.arc(cx, cy, rOut, a0, a1); ctx.arc(cx, cy, rIn, a1, a0, true); ctx.closePath();
+      ctx.fillStyle = cols.fill; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, rIn + 1.5, a0, a1);
+      ctx.strokeStyle = cols.edge; ctx.lineWidth = 3; ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // trail
+    for (const p of trail) {
+      const k = p.life / 0.22;
+      ctx.globalAlpha = k * 0.5;
+      ctx.beginPath(); ctx.arc(cx + Math.cos(p.a) * PR * R, cy + Math.sin(p.a) * PR * R, 7 * k + 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = sk.trail; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // player
+    if (state === 'play' || state === 'paused') {
+      const x = px(), y = py();
+      ctx.save();
+      if (!reduceMotion) { ctx.shadowColor = sk.dot; ctx.shadowBlur = 18; }
+      ctx.beginPath(); ctx.arc(x, y, 13, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,210,63,.22)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI * 2); ctx.fillStyle = sk.player; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fillStyle = sk.dot; ctx.fill();
+      if (invuln > 0) {
+        ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(34,211,238,.85)'; ctx.lineWidth = 2.5; ctx.stroke();
+      }
+      if (nearT > 0) {
+        ctx.globalAlpha = Math.min(1, nearT / 0.3);
+        ctx.fillStyle = '#ffe9a8'; ctx.font = '800 15px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(L().knapp, x, y - 22); ctx.globalAlpha = 1;
+      }
+    }
+
+    // particles (glow)
+    ctx.save();
+    for (let i = 0; i < P_MAX; i++) {
+      const p = parts[i]; if (!p.alive) continue;
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+      ctx.fillStyle = p.col;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+    ctx.restore();
+
+    if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (flash * 0.28) + ')'; ctx.fillRect(0, 0, W, H); }
+  }
+
+  // ---------- Loop ----------
+  function frame(now) {
+    if (!last) last = now;
+    let dt = (now - last) / 1000; last = now;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    clock += dt;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- Leaderboard (online) ----------
+  function renderBoardTabs() {
+    $('tabDaily').textContent = L().boardDaily; $('tabWeekly').textContent = L().boardWeekly;
+    $('tabDaily').classList.toggle('on', boardTab === 'daily');
+    $('tabWeekly').classList.toggle('on', boardTab === 'weekly');
+  }
+  function renderBoard(top, total) {
+    boardList.innerHTML = '';
+    const weekly = boardTab === 'weekly';
+    const list = (top || []).slice(0, 10);
+    if (!list.length) { boardNote.textContent = weekly ? L().boardEmptyWeek : L().boardEmptyDay; return; }
+    const myName = (nameInput.value || '').trim().toLowerCase();
+    list.forEach((row, i) => {
+      const li = document.createElement('li');
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = (i + 1) + '.';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(row.name);
+      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(Number(row.time) || 0) + ' s';
+      li.appendChild(rk); li.appendChild(nm); li.appendChild(tm);
+      if (myName && String(row.name).toLowerCase() === myName) li.classList.add('me');
+      boardList.appendChild(li);
+    });
+    boardNote.textContent = total + ' ' + (weekly ? L().boardPlayersWeek : L().boardPlayers);
+  }
+  async function loadBoard() {
+    if (!API) return;
+    const seq = ++boardSeq;
+    boardNote.textContent = L().boardLoading;
+    const weekly = boardTab === 'weekly';
+    try {
+      const qs = weekly ? 'week=' + encodeURIComponent(isoWeek()) : 'date=' + encodeURIComponent(dateStr());
+      const res = await fetch(API + '/api/board?' + qs, { cache: 'no-store' });
+      if (!res.ok) throw new Error('http ' + res.status);
+      const data = await res.json();
+      if (seq !== boardSeq) return;
+      renderBoard(data.top || [], Number(data.total) || 0);
+    } catch (err) {
+      if (seq !== boardSeq) return;
+      boardList.innerHTML = '';
+      boardNote.textContent = L().boardError;
+    }
+  }
+  function flushPending() {
+    if (pendingDaily == null) return;
+    const p = pendingDaily; pendingDaily = null;
+    submitScore(p);
+  }
+  async function submitScore(p) {
+    if (!API) return;
+    lastScore = p; lastScoreMeta = null;
+    const id = runId;
+    const name = ((nameInput.value || '').trim().slice(0, 16)) || L().namePh;
+    show(lbRetry, false);
+    lbMine.textContent = L().sending;
+    try {
+      if (!sessionData || sessionData.mode !== p.mode || sessionData.day !== p.day) {
+        // A new run started before the session was ready; wait for it once.
+        if (sessionPromise) { try { await sessionPromise; } catch (_) {} }
+      }
+      if (!sessionData || sessionData.mode !== p.mode || sessionData.day !== p.day) {
+        const e = new Error('session'); e.code = 'session'; throw e;
+      }
+      const res = await fetch(API + '/api/score', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sid: sessionData.sid, day: p.day, name: name, time: p.time })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || ('http ' + res.status)); e.status = res.status; e.code = data.error; throw e; }
+      if (id !== runId) return;
+      const me = nameInput.value.trim().toLowerCase();
+      if (!me) nameInput.value = name;
+      lbMine.textContent = L().rankOf(data.rank, data.total);
+    } catch (err) {
+      if (id !== runId) return;
+      const c = err && (err.code || err.message);
+      if (c === 'session') lbMine.textContent = L().lbNoSession;
+      else if (err && err.status === 429) lbMine.textContent = L().rateWait;
+      else if (c === 'name') lbMine.textContent = lang === 'de' ? 'Dieser Name ist nicht erlaubt. Bitte wähle einen anderen.' : 'This name is not allowed. Please pick another.';
+      else if (c === 'implausible' || c === 'used' || c === 'expired') lbMine.textContent = lang === 'de' ? 'Zeit konnte nicht geprüft werden.' : 'Time could not be verified.';
+      else lbMine.textContent = L().lbError;
+      if (c !== 'name' && c !== 'session' && c !== 'implausible' && c !== 'used' && c !== 'expired') show(lbRetry, true);
+    }
+  }
+
+  // ---------- Rewarded ads: one "second chance" per run (AdSense/H5 or portal SDK) ----------
+  function adsConfigured() { return !!ADS.client; }
+  function adsAllowed() { return adsConfigured() && (store.get('consent') === 'yes' || !!PORTAL); }
+  function renderConsent() {
+    show(consentEl, adsConfigured() && !PORTAL && !store.get('consent'));
+    show(adPrefs, adsConfigured() && !PORTAL);
+  }
+  function updateReviveButton() {
+    if (state === 'over') show(btnRevive, adsAllowed() && !revived);
+  }
+  function loadAds() {
+    if (!adsConfigured() || adsLoaded || PORTAL) return;
+    adsLoaded = true;
+    window.adsbygoogle = window.adsbygoogle || [];
+    window.adBreak = window.adConfig = function (o) { window.adsbygoogle.push(o); };
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-ad-frequency-hint', ADS.frequencyHint);
+    if (ADS.test) s.setAttribute('data-adbreak-test', 'on');
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(ADS.client);
+    s.crossOrigin = 'anonymous';
+    s.onload = () => { try { adConfig({ preloadAdBreaks: 'on', sound: 'off' }); } catch (_) {} };
+    s.onerror = () => { adsLoaded = false; };
+    document.head.appendChild(s);
+  }
+  function requestReviveAd() {
+    if (!adsAllowed() || revived || adBusy || state !== 'over') return;
+    if (PORTAL && PORTAL.rewarded) {
+      adBusy = true; show(btnRevive, false); reviveMsg.textContent = L().reviveLoading;
+      Promise.resolve(PORTAL.rewarded()).then(ok => {
+        adBusy = false;
+        if (ok) { reviveMsg.textContent = ''; doRevive(); }
+        else { reviveMsg.textContent = L().reviveNoAd; updateReviveButton(); }
+      }).catch(() => { adBusy = false; reviveMsg.textContent = L().reviveError; updateReviveButton(); });
+      return;
+    }
+    if (typeof window.adBreak !== 'function' || !adsLoaded) { reviveMsg.textContent = L().reviveNotReady; return; }
+    adBusy = true; show(btnRevive, false); reviveMsg.textContent = L().reviveLoading;
+    let done = false;
+    const finish = (grant, msg) => {
+      if (done) return; done = true; adBusy = false;
+      if (grant) { reviveMsg.textContent = ''; doRevive(); }
+      else { reviveMsg.textContent = msg; updateReviveButton(); }
+    };
+    try {
+      adBreak({
+        type: 'reward',
+        name: 'zweite-chance',
+        beforeAd: () => {},
+        afterAd: () => {},
+        beforeReward: (showAdFn) => { try { showAdFn(); } catch (_) {} },
+        adViewed: () => finish(true),
+        adDismissed: () => finish(false, L().reviveDismissed),
+        adBreakDone: (info) => {
+          const st = info && info.breakStatus;
+          if (st === 'viewed') finish(true);
+          else if (st === 'dismissed') finish(false, L().reviveDismissed);
+          else finish(false, L().reviveNoAd);
+        }
+      });
+    } catch (_) { finish(false, L().reviveError); }
+  }
+  function doRevive() {
+    revived = true; state = 'play'; overShown = false; show(over, false); show(pauseEl, false);
+    ptrs.clear(); keys.left = false; keys.right = false;
+    walls = walls.filter(w => w.r > 0.95 * R);
+    spawnT = 0.9; invuln = 1.1; trail.length = 0; shake = 0.3; flash = Math.max(flash, 0.4);
+    burst(px(), py(), 26, ['#22d3ee', '#ffffff', '#ffd23f'], 220);
+    tone(523, .09, 'triangle', .16, null, 0); tone(784, .14, 'triangle', .16, null, 0.1);
+    if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} }
+  }
+
+  // ---------- Settings / skins / achievements panels ----------
+  function renderSettings() {
+    $('setTitle').textContent = L().settings;
+    $('setSoundLbl').textContent = L().sound;
+    const sBtn = $('setSound'); sBtn.textContent = muted ? L().off : L().on; sBtn.classList.toggle('on', !muted);
+    $('setMotionLbl').textContent = L().reduceMotion;
+    const mBtn = $('setMotion'); mBtn.textContent = reduceMotion ? L().on : L().off; mBtn.classList.toggle('on', reduceMotion);
+    $('setContrastLbl').textContent = L().highContrast;
+    const cBtn = $('setContrast'); cBtn.textContent = highContrast ? L().on : L().off; cBtn.classList.toggle('on', highContrast);
+    $('setLangLbl').textContent = L().language;
+    $('setLang').textContent = lang === 'de' ? 'Deutsch' : 'English';
+    $('setClose').textContent = L().close;
+  }
+  function renderSkins() {
+    $('skinsTitle').textContent = L().skinsTitle;
+    $('skinsClose').textContent = L().close;
+    const grid = $('skinGrid'); grid.innerHTML = '';
+    const cur = currentSkin().id;
+    for (const s of SKINS) {
+      const unlocked = skinUnlocked(s);
+      const b = document.createElement('button');
+      b.className = 'skin' + (s.id === cur ? ' sel' : '') + (unlocked ? '' : ' locked');
+      b.disabled = !unlocked;
+      const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = s.dot; dot.style.color = s.dot;
+      const tx = document.createElement('span');
+      tx.innerHTML = '';
+      const nm = document.createElement('b'); nm.textContent = s.name[lang] || s.name.de;
+      const sm = document.createElement('small');
+      sm.textContent = unlocked ? (s.id === cur ? L().selected : '') : L().locked + ' · ' + skinUnlockText(s);
+      tx.appendChild(nm); tx.appendChild(sm);
+      b.appendChild(dot); b.appendChild(tx);
+      b.addEventListener('click', () => { store.set('skin', s.id); renderSkins(); tone(700, .07, 'triangle', .1); });
+      grid.appendChild(b);
+    }
+  }
+  function renderAch() {
+    $('achTitle').textContent = L().achTitle;
+    $('achClose').textContent = L().close;
+    const ul = $('achList'); ul.innerHTML = '';
+    for (const a of ACH) {
+      const done = store.get('ach.' + a.id) === '1';
+      const li = document.createElement('li'); li.className = done ? 'done' : 'todo';
+      const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = done ? a.ic : '🔒';
+      const tx = document.createElement('span');
+      const b = document.createElement('b'); b.textContent = a.name[lang] || a.name.de;
+      const sm = document.createElement('small'); sm.textContent = a.desc[lang] || a.desc.de;
+      tx.appendChild(b); tx.appendChild(sm);
+      li.appendChild(ic); li.appendChild(tx);
+      ul.appendChild(li);
+    }
+  }
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    const l = L();
+    $('tagline').textContent = l.tagline;
+    $('btnDaily').textContent = l.daily;
+    $('btnWeekly').textContent = l.weekly;
+    $('btnTutorial').textContent = l.tutorial;
+    $('btnFree').textContent = l.free;
+    $('nameLabel').textContent = l.nameLabel;
+    nameInput.placeholder = l.namePh;
+    $('hintText').innerHTML = l.hint;
+    $('lnkPrivacy').textContent = l.privacy;
+    $('lnkImprint').textContent = l.imprint;
+    adPrefs.textContent = l.adPrefs;
+    $('btnLang').textContent = '🌐 ' + (lang === 'de' ? 'EN' : 'DE');
+    $('consentText').textContent = l.consentText;
+    consentYes.textContent = l.consentYes; consentNo.textContent = l.consentNo; $('consentLink').textContent = l.privacy;
+    $('btnAgain').textContent = l.again; $('btnShare').textContent = l.share; $('btnMenu').textContent = l.menuBtn; lbRetry.textContent = l.retry;
+    btnRevive.textContent = l.revive;
+    $('btnResume').textContent = l.resume; $('btnQuit').textContent = l.quit;
+    document.querySelector('#pause .logo').textContent = l.paused;
+    renderBoardTabs(); renderStats(); renderChallenge(); renderHudBest(); renderMute(); renderTutHint();
+    if (state === 'menu') loadBoard();
+    if (!$('settings').classList.contains('hidden')) renderSettings();
+    if (!$('skinsPanel').classList.contains('hidden')) renderSkins();
+    if (!$('achPanel').classList.contains('hidden')) renderAch();
+  }
+  function setLang(l) { lang = l; store.set('lang', l); applyLanguage(); }
+
+  // ---------- Boot ----------
+  if (!API) boardEl.classList.add('hidden');
+  nameInput.value = str('name');
+  nameInput.addEventListener('input', () => { store.set('name', nameInput.value.trim().slice(0, 16)); });
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
+  lbRetry.addEventListener('click', () => { lbRetry.blur(); if (lastScore) submitScore(lastScore); });
+  btnRevive.addEventListener('click', () => { btnRevive.blur(); requestReviveAd(); });
+  consentYes.addEventListener('click', () => { consentYes.blur(); store.set('consent', 'yes'); renderConsent(); loadAds(); updateReviveButton(); });
+  consentNo.addEventListener('click', () => { consentNo.blur(); store.set('consent', 'no'); renderConsent(); updateReviveButton(); });
+  adPrefs.addEventListener('click', () => { adPrefs.blur(); store.set('consent', ''); renderConsent(); if (adsAllowed()) loadAds(); updateReviveButton(); });
+  renderConsent();
+  if (adsAllowed()) loadAds();
+  renderMute();
+  applyLanguage();
+  renderAchCount();
+  loadBoard();
+  requestAnimationFrame(frame);
+  if (PORTAL && PORTAL.loadingDone) { try { PORTAL.loadingDone(); } catch (_) {} }
+  // First visit: short interactive tutorial.
+  const autoTut = !store.get('tutorialDone') && !store.get('visited') && friendScore == null && !PORTAL;
+  store.set('visited', '1');
+  if (autoTut) setTimeout(() => { if (state === 'menu') start('tutorial'); }, 500);
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,7 @@
 worker/node_modules/
 worker/.wrangler/
 .freebuff/
+.env
+.env.*
+!.env.example
+node_modules/
