@@ -23,7 +23,7 @@
   .overlay { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
     padding: calc(24px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
     text-align: center; background: radial-gradient(circle at 50% 45%, rgba(12,18,44,.62), rgba(4,6,13,.88));
-    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); overflow-y: auto; }
   .logo { font-size: clamp(2.6rem, 11vw, 4.6rem); font-weight: 900; letter-spacing: .04em; line-height: .95; }
   .logo span { background: linear-gradient(90deg, #ff3d81, #ffd23f); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .tag { margin: 0; font-size: 1rem; opacity: .82; max-width: 30ch; }
@@ -39,6 +39,22 @@
   .bigTime small { font-size: .35em; margin-left: .15em; font-weight: 800; }
   .stats { font-size: .9rem; opacity: .8; line-height: 1.6; font-variant-numeric: tabular-nums; }
   .hint { font-size: .85rem; opacity: .62; line-height: 1.6; margin: 6px 0 0; }
+  .nameRow { display: flex; align-items: center; gap: 8px; font-size: .95rem; }
+  .nameRow span { opacity: .72; font-weight: 700; }
+  .nameRow input { width: 150px; height: 42px; border-radius: 12px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-weight: 700; padding: 0 12px; text-align: center; user-select: text; -webkit-user-select: text; outline: none; }
+  .nameRow input:focus { border-color: #ffd23f; }
+  .nameRow input::placeholder { color: rgba(255,255,255,.4); }
+  .board { width: min(320px, 84vw); text-align: left; }
+  .boardTitle { text-align: center; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; opacity: .7; font-weight: 800; margin-bottom: 6px; }
+  .boardList { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+  .boardList li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 10px; font-size: .95rem; }
+  .boardList li:nth-child(1) { background: rgba(255,210,63,.16); color: #ffe9a8; font-weight: 800; }
+  .boardList li:nth-child(2), .boardList li:nth-child(3) { background: rgba(255,255,255,.07); font-weight: 700; }
+  .boardList li.me { outline: 1px solid rgba(255,61,129,.75); }
+  .boardList .rk { opacity: .65; font-weight: 800; }
+  .boardList .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .boardList .tm { font-weight: 800; }
+  .boardNote { text-align: center; font-size: .82rem; opacity: .65; margin-top: 4px; }
 
   #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
     background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
@@ -64,8 +80,14 @@
   <div id="challenge" class="banner hidden"></div>
   <button id="btnDaily" class="btn primary">▶ Tageslauf</button>
   <button id="btnFree" class="btn">Freies Spiel</button>
+  <label class="nameRow"><span>Dein Name</span><input id="nameInput" maxlength="16" placeholder="Spieler" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
+  <div id="board" class="board">
+    <div class="boardTitle">Tages-Bestenliste · heute</div>
+    <ol id="boardList" class="boardList"></ol>
+    <div id="boardNote" class="boardNote"></div>
+  </div>
   <div id="stats" class="stats"></div>
-  <p class="hint">Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.</p>
+  <p class="hint">Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.<br>Deine Tageslauf-Zeit kommt automatisch in die Bestenliste.</p>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -74,6 +96,8 @@
   <div id="overBest" class="banner hidden"></div>
   <div id="overFriend" class="banner hidden"></div>
   <div id="overStats" class="stats"></div>
+  <div id="lbMine" class="stats"></div>
+  <button id="lbRetry" class="btn ghost hidden">Zeit erneut senden</button>
   <button id="btnAgain" class="btn primary">Nochmal</button>
   <button id="btnShare" class="btn">Teilen</button>
   <button id="btnMenu" class="btn ghost">Menü</button>
@@ -96,6 +120,8 @@
   const hudMode = $('hudMode'), hudTime = $('hudTime'), hudBest = $('hudBest');
   const overMode = $('overMode'), overTime = $('overTime'), overBest = $('overBest'), overFriend = $('overFriend'), overStats = $('overStats');
   const statsEl = $('stats'), challengeEl = $('challenge');
+  const nameInput = $('nameInput'), boardEl = $('board'), boardList = $('boardList'), boardNote = $('boardNote'), lbMine = $('lbMine'), lbRetry = $('lbRetry');
+  const API = 'https://ringflucht-api.luedeckemurat.workers.dev';
 
   // ---------- Helpers ----------
   const store = {
@@ -180,7 +206,7 @@
   let t = 0, pAng = -Math.PI / 2, rnd = Math.random;
   let walls = [], wallCount = 0, prevGc = -Math.PI / 2, spawnT = 0.8;
   let shake = 0, flash = 0, nearT = 0, overT = 0, overShown = false;
-  let trail = [], clock = 0, last = 0;
+  let trail = [], clock = 0, last = 0, runId = 0;
   let friendScore = null;
   const ptrs = new Map();
   const keys = { left: false, right: false };
@@ -226,7 +252,7 @@
     mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
     walls.length = 0; wallCount = 0; prevGc = -Math.PI / 2; spawnT = 0.8;
     ptrs.clear(); keys.left = false; keys.right = false;
-    shake = 0; flash = 0; nearT = 0; trail.length = 0; overShown = false;
+    shake = 0; flash = 0; nearT = 0; trail.length = 0; overShown = false; runId++;
     rnd = (m === 'daily') ? mulberry32(hash('ringflucht|' + dateStr())) : Math.random;
     show(menu, false); show(over, false); show(pauseEl, false);
     hud.classList.remove('hidden');
@@ -239,7 +265,7 @@
   function toMenu() {
     state = 'menu'; walls.length = 0; trail.length = 0; ptrs.clear(); keys.left = false; keys.right = false;
     show(over, false); show(pauseEl, false); show(menu, true); hud.classList.add('hidden');
-    renderStats(); renderChallenge();
+    renderStats(); renderChallenge(); loadBoard();
   }
   function die() {
     state = 'over'; overT = 0.55; overShown = false;
@@ -283,6 +309,8 @@
 
     if (newBest) setTimeout(() => { tone(660, .09, 'triangle', .14); setTimeout(() => tone(880, .14, 'triangle', .14), 100); }, 340);
     renderHudBest();
+    lbMine.textContent = ''; show(lbRetry, false);
+    if (mode === 'daily') submitDaily();
   }
   function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); } }
 
@@ -302,6 +330,7 @@
   cv.addEventListener('contextmenu', e => e.preventDefault());
 
   window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; if (state === 'play') e.preventDefault(); }
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; if (state === 'play') e.preventDefault(); }
     else if (e.code === 'Space' || e.code === 'Enter') {
@@ -512,11 +541,72 @@
     requestAnimationFrame(frame);
   }
 
+  // ---------- Leaderboard (online, daily run) ----------
+  function renderBoard(top, total) {
+    boardList.innerHTML = '';
+    const list = (top || []).slice(0, 10);
+    if (!list.length) { boardNote.textContent = 'Noch keine Zeiten heute. Sei der Erste!'; return; }
+    const myName = (nameInput.value || '').trim().toLowerCase();
+    list.forEach((row, i) => {
+      const li = document.createElement('li');
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = (i + 1) + '.';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(row.name);
+      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(Number(row.time) || 0) + ' s';
+      li.appendChild(rk); li.appendChild(nm); li.appendChild(tm);
+      if (myName && String(row.name).toLowerCase() === myName) li.classList.add('me');
+      boardList.appendChild(li);
+    });
+    boardNote.textContent = total + ' Spieler heute';
+  }
+  async function loadBoard() {
+    if (!API) return;
+    boardNote.textContent = 'Lade Bestenliste …';
+    try {
+      const res = await fetch(API + '/api/board?date=' + dateStr(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('http ' + res.status);
+      const data = await res.json();
+      renderBoard(data.top || [], Number(data.total) || 0);
+    } catch (err) {
+      boardList.innerHTML = '';
+      boardNote.textContent = 'Bestenliste gerade nicht erreichbar.';
+    }
+  }
+  async function submitDaily() {
+    if (!API) return;
+    const id = runId, myT = round1(t);
+    const name = ((nameInput.value || '').trim().slice(0, 16)) || 'Spieler';
+    show(lbRetry, false);
+    lbMine.textContent = 'Sende Zeit an die Bestenliste …';
+    try {
+      const res = await fetch(API + '/api/score', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ day: dateStr(), name: name, time: myT })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || ('http ' + res.status)); e.status = res.status; throw e; }
+      if (id !== runId) return;
+      const me = nameInput.value.trim().toLowerCase();
+      if (!me) nameInput.value = name;
+      lbMine.textContent = 'Platz ' + data.rank + ' von ' + data.total + ' in der Tages-Bestenliste';
+    } catch (err) {
+      if (id !== runId) return;
+      lbMine.textContent = (err && err.status === 429) ? 'Zu schnell nacheinander. Bitte gleich nochmal senden.' : 'Bestenliste gerade nicht erreichbar.';
+      show(lbRetry, true);
+    }
+  }
+
   // ---------- Boot ----------
+  if (!API) boardEl.classList.add('hidden');
+  nameInput.value = str('name');
+  nameInput.addEventListener('input', () => { store.set('name', nameInput.value.trim().slice(0, 16)); });
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') nameInput.blur(); });
+  lbRetry.addEventListener('click', () => { lbRetry.blur(); submitDaily(); });
   renderMute();
   renderStats();
   renderChallenge();
   renderHudBest();
+  loadBoard();
   requestAnimationFrame(frame);
 })();
 </script>

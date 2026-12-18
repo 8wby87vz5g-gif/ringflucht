@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ringflucht-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ringflucht-scores",
+      "database_id": "30005d44-d0b8-43fb-a2d8-82a0a4a4755e"
+    }
+  ]
+}
