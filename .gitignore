@@ -18,3 +18,11 @@ mobile/android/app/build/
 mobile/android/local.properties
 
 emulator.log
+dist/*.apk
+dist/*.aab
+android-build-*.log
+sdk-install.log
+trailer-build.log
+emulator-run.log
+web-tests-*.log
+dist/archive-4.0/

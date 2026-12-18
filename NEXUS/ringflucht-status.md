@@ -1,6 +1,6 @@
 # NEXUS – Projektstatus RINGFLUCHT
 
-Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
+Stand: 18. Dezember 2026 (Final Release 5.0). Nur tatsächliche Daten und Prüfungen.
 
 ## Projekt
 - Name: RINGFLUCHT (Neon-Arcade, HTML5, eine Datei)
@@ -10,75 +10,96 @@ Stand: 18. Dezember 2026 (Revenue Mission 3.0). Nur tatsächliche Daten.
 ## Veröffentlichungen
 | Ort | URL | Status |
 |---|---|---|
-| Eigene Domain (Cloudflare Worker `ringflucht-web`) | https://ringflucht.muray-d.de/ | live |
-| GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live |
-| itch.io | https://ringflucht.itch.io/ringflucht | live, Stand 18.12.2026 (neues ZIP, 5 Screenshots, Spenden eingerichtet) |
-| CrazyGames | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
-| GameDistribution | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
+| Eigene Domain (Cloudflare Worker `ringflucht-web`) | https://ringflucht.muray-d.de/ | live, Stand 5.0 (inkl. Fix „Freies Spiel“) |
+| APK-Download | https://ringflucht.muray-d.de/downloads/ringflucht.apk | live, Android 5.0.0, per HTTPS |
+| GitHub Pages | https://8wby87vz5g-gif.github.io/ringflucht/ | live, aber **älterer Stand** (Push steht aus) |
+| itch.io | https://ringflucht.itch.io/ringflucht | live, Spenden eingerichtet |
+| CrazyGames | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (unabhängiger Test fehlt; neue Einreichungen pausieren 21.12.–10.01.) |
+| GameDistribution | Developer Portal | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung/Seitenfehler) |
 | GamePix | my.gamepix.com | Paket fertig, SDK-Test bestanden, **nicht eingereicht** (Anmeldung nötig) |
-| Y8 | developer.y8.com | Paket fertig, SDK lädt; App-ID/Game-ID fehlen (nach Anmeldung), **nicht eingereicht** |
+| Y8 | developer.y8.com | Paket fertig, SDK lädt; App-ID/Game-ID fehlen, **nicht eingereicht** |
 | Poki | – | nicht begonnen (Exklusivität) |
 
 ## API
 - Worker: `ringflucht-api` → https://ringflucht-api.luedeckemurat.workers.dev
 - D1: `ringflucht-scores`
-- Endpunkte: `GET /api/board?date=|week=`, `POST /api/session`, `POST /api/score`, `POST /api/event`, `GET /api/stats`
+- Endpunkte: `GET /api/board?date=|week=`, `POST /api/session`, `POST /api/score`, `POST /api/event`, `POST /api/iap/verify`, `GET /api/stats`
+- Neu 18.12.2026: `Origin: https://localhost` (Capacitor-App) ist erlaubt. Vorher blockierte die CORS-Regel Bestenliste, Zeiten und Zählung in der Android-App. Deployt und geprüft (Antwort 200 mit `Access-Control-Allow-Origin: https://localhost`).
 
-## Messung (P4) – tatsächlich vorhanden
-- Erfasst: Besucher (views), Spielstarts, abgeschlossene Runden, Summe der Spieldauer (Ø pro Runde), Teilen-Klicks, eindeutige Besucher, wiederkehrende Besucher (anonyme lokale Kennung, serverseitig gehasht), keine IP-Speicherung für die Zählung.
-- Abruf: `GET /api/stats` (heute + gesamt).
-- Herkunft der Besucher: **nicht erfasst** (kein Referrer-Tracking eingebaut).
-- Werbeeinnahmen: 0 € (keine Anzeige aktiv). Spenden: 0 € (Spenden auf itch.io eingerichtet: „$0 or donate“, Vorschlag 2,99 €, Mindestpreis 0 €, PayPal verbunden; noch keine Spenden eingegangen).
-- Aktuelle echte Zahlen: siehe `GET /api/stats` (werden nicht geschätzt).
+## Mobile Global Launch 4.0 (18.12.2026)
+- PWA live und installierbar (Manifest, Icons, Service Worker, Offline-Spiel, Update-Hinweis).
+- Android: Capacitor 7, `de.muray.games.ringflucht`; iOS-Projekt vorbereitet, Build blockiert (kein Mac/Xcode).
+- AdMob nur Testanzeigen, Shop nur Testmodus, keine echten Einnahmen.
 
-## Sicherheit (P6)
-- Bestenliste rechnet jeden Tages-/Wochenlauf serverseitig nach: Ringfolge aus dem Seed, Tipp-Folge vom Client, Überlebenszeit berechnet der Server. Gefälschte Zeiten werden abgelehnt (`implausible` / `replay`).
-- Sitzung einmalig, an IP-Hash gebunden, Zeit nicht länger als echte Laufzeit.
-- „Zweite Chance“ gibt es nur im Freien Spiel, damit die gewertete Zeit prüfbar bleibt.
-- Tests: API 26/26 (lokal), Browser 119/119 (live), Portal-SDKs 24/24.
+## Final Release 5.0 (18.12.2026)
 
-## Videos (P3)
-- 10 echte Gameplay-Clips, je DE und EN (20 MP4, 1080×1920, 15–28 s) in `marketing/videos/`.
-- Erstellt mit Playwright (echtes Spiel) + FFmpeg (Schnitt, Zoom, Untertitel, Hook, URL, Ton). Nichts veröffentlicht.
+### Android-App 5.0.0
+- Version 5.0.0, versionCode 2, Ziel-API 36 (Android 16, seit 31.08.2026 Play-Pflicht), Mindest-API 23.
+- Bisherige 4.0-Builds enthielten den Spielstand vor der endlosen Schwierigkeit (geprüft: alte AAB hatte die neue Formel nicht). 5.0 enthält alles: endlose Schwierigkeit, Stufen, `overFree`-Fix, CORS-Fix.
+- Neu gebaut und signiert mit lokalem Upload-Schlüssel (nicht im Git):
+  - `dist/ringflucht-5.0.0-release.aab` (ca. 20,3 MB, für Play)
+  - `dist/ringflucht-5.0.0-release.apk` (ca. 20,6 MB, Direktdownload)
+  - `dist/ringflucht-5.0.0-debug.apk` (ca. 23,3 MB)
+  - Alte 4.0-Dateien verschoben nach `dist/archive-4.0/`.
+- APK auf dem Desktop: `C:\Users\luede\Desktop\RINGFLUCHT-5.0.0.apk`.
+- Android-SDK: `platforms;android-36` und `build-tools;36.0.0` installiert; Android Gradle Plugin 8.10.1, Gradle 8.11.1. Build erfolgreich.
+- Im Emulator (Pixel 7, Android 15/API 35) installiert und geprüft:
+  - Weißer Streifen oben im Vollbild behoben (dunkler Fensterhintergrund).
+  - Menü, Bestenliste und Zählung laden wieder (CORS-Fix).
+  - Einwilligungsdialog, Belohnte Werbung mit offizieller Google-Testanzeige: „Test Ad“ → „Reward granted“ → zweite Chance wurde gewährt (Runde lief weiter, Zeit stieg von 2,9 s auf 4,9 s).
+  - Vollbild-Testanzeige nach der 3. freien Runde erschien („Test Ad“, „Ad 1 of 2“), danach zurück zur Ergebnisanzeige. Keine Werbung während einer laufenden Runde.
+  - Shop-Testkauf „Remove ads“: „Owned“ + Hinweis „Test purchase (no charge)“; nach App-Neustart weiter „Owned“.
+  - „Restore purchases“ im Testmodus: Hinweis „Test mode: purchases exist only on this device.“ (echte Wiederherstellung braucht Play Billing/App Store).
+- Nachweise (verkleinerte Screenshots): `marketing/screenshots/app-5/` (`rewarded-testad.jpg`, `interstitial-testad.jpg`, `shop-testpurchase-persisted.jpg`, `shop-restore-testmode.jpg`, `menu-app.jpg`).
+- Play-Vorbereitung: `docs/PLAY-RELEASE-5.0.md` (Voraussetzungen geprüft, Store-Texte, Daten-Sicherheit-Vorlage, Ablauf).
+- Store-Grafiken: 5 echte Screenshots 1080×1920 in `marketing/store/screenshots/`, Feature-Grafik 1024×500 `marketing/promo/feature-graphic-1024x500.png`, Icon 512×512 `pwa/icons/icon-512.png`.
+- QR-Codes und QR-Werbegrafiken in `marketing/qr/` (Ziel APK-Download und PWA).
 
-## Offene Aufgaben
-1. Anmeldung Portal-Konten (CrazyGames, GameDistribution, GamePix, Y8) durch den Eigentümer; danach Einreichung.
-2. Y8 App-ID/Game-ID eintragen und Paket neu bauen.
-3. itch.io-Auszahlung: erledigt (Auszahlungsmodus „Direkt zu Ihnen“, Währung EUR, PayPal verbunden; Händler-ID RY536Y7LFNEYQ).
-4. AdSense-Anmeldung für ringflucht.muray-d.de und H5-Games-Ads-Antrag; Publisher-ID eintragen; CMP/Einwilligung prüfen lassen.
-5. Videos freigeben und auf TikTok/Instagram/YouTube-Shorts posten.
-6. Optional: Herkunft der Besucher (Referrer) ergänzen.
+### Google-Play-Voraussetzungen (geprüft 18.12.2026)
+- 25 USD einmalig, Identitätsprüfung, Kredit-/Debitkarte, Geräteprüfung mit Android-Telefon.
+- AAB Pflicht; Ziel-API 36 seit 31.08.2026 (erfüllt).
+- Neue persönliche Konten (nach 13.11.2023): geschlossener Test mit mind. 12 Testern, 14 Tage durchgehend angemeldet, dann Produktionsantrag.
+- 16-KB-Seitengrößen: ab 01.02.2027 für Updates Pflicht (vor Produktion prüfen).
+- Datensicherheit-Formular und IARC-Altersfreigabe Pflicht; Datenschutz-URL und Support-URL vorhanden.
+- Testanzeigen sind in der Produktion verboten: echte AdMob-IDs nötig oder Werbung im Play-Build abschalten.
 
----
+### Monetarisierung
+- AdMob: Test-App-ID und Test-Einheiten (offizielle Google-IDs) sind eingebaut; echte IDs fehlen. Keine Einnahmen.
+- Web: H5 Games Ads (`ADS.client`) leer, keine Werbung aktiv. Portale: nur Portal-SDK.
+- Shop: 5 kosmetische Produkte, nur Testmodus, keine Zahlung, keine Bestenlisten-Vorteile.
+- Keine Live-Zahlungen ohne Freigabe.
 
-# Mobile Global Launch 4.0 (18.12.2026)
+### Marketing 5.0 (nichts veröffentlicht)
+- 20 Gameplay-Videos (10 Themen DE/EN) in `marketing/videos/`.
+- App-Trailer DE/EN: `marketing/videos/trailer-ringflucht-de.mp4`, `-en.mp4` (1920×1080, 25 s, aus echten Szenen).
+- QR-Werbegrafiken in `marketing/qr/`; Highscore-Challenges, TikTok/Reels/Shorts-Captions und Werbetexte DE/EN in `docs/MARKETING-5.0.md`.
+- PWA-Installationsanleitung DE/EN: `docs/PWA-INSTALLATION.md`.
 
-## PWA – live
-- https://ringflucht.muray-d.de/ ist installierbar: Manifest, Icons (192/512/maskable/Apple), Splash, Service Worker, Offline-Spiel, Update-Hinweis, Installationshilfe (Android/iOS).
-- Tests: `scripts/test-pwa.mjs` lokal 12/12, live 12/12.
+### CrazyGames
+- Testleitfaden für unabhängige Tester: `docs/CRAZYGAMES-TESTLEITFADEN.md`.
+- Einreichungsvorbereitung: `docs/CRAZYGAMES-EINREICHUNG.md`.
+- Checklistenpunkt „Jemand anderes hat das Spiel von Anfang bis Ende getestet“ bleibt **offen**, bis ein Test tatsächlich passiert ist.
+- Selbst gefundener Fehler behoben: Ergebnisanzeige „Freies Spiel“ zeigte „undefined“ (`overFree` fehlte). Jetzt „Freies Spiel · Stufe 1“ / „Free Play · Level 1“.
+- Portale neu gebaut (`dist/portals/ringflucht-*.zip`), Y8-IDs weiter leer.
 
-## Android – gebaut
-- Capacitor-7-Projekt `mobile/`, Package `de.muray.games.ringflucht`, Version 4.0.0.
-- Debug-APK `mobile/android/app/build/outputs/apk/debug/app-debug.apk`; Release-AAB `mobile/android/app/build/outputs/bundle/release/app-release.aab` (lokal signiert, Schlüssel nicht im Git).
-- Im Emulator (Pixel 7, Android 15) installiert und gestartet: Vollbild, Menü sichtbar, AdMob-Plugin aktiv (Listener registriert), keine Abstürze im Logcat.
-- Im Emulator gesehen: Einwilligungsdialog für Werbung, Shop-Button, Offline-Hinweis (Emulator ohne Netz).
+### GitHub und Sicherheit
+- Lokaler Stand: Commit `fb83ce6` + neue Änderungen (5.0). `origin/main` steht auf `e04f489` (2 Commits dahinter); GitHub Pages ist daher älter als die Live-Seite.
+- Secret-Prüfung: keine Schlüssel, Tokens, Passwörter oder Keystores in versionierten Dateien; `mobile/keystore/` und `.env*` sind ignoriert. Keystore-Passwörter nur lokal.
+- Push vorbereitet, **nicht gepusht** – Freigabe des Eigentümers steht aus.
 
-## iOS – vorbereitet, blockiert
-- `mobile/ios/` erzeugt (Xcode-Projekt, Icons, Splash). Kein Mac/Xcode → kein Build/Test möglich. Schritte in `docs/MOBILE.md`.
+## Tests (18.12.2026, Release 5.0)
+- API: 26/26 (`cd worker && node test-api.mjs`).
+- Browser (live): 119/119 (`node scripts/browser-test.mjs`). Zwei Timing-Rennen im Test behoben (automatische Anleitung nach 500 ms); keine Prüfung entfernt.
+- Shop: 12/12. PWA: 12/12. Portal-SDKs: 24/24 (CrazyGames, GameDistribution, GamePix, Y8).
+- Android-Build 5.0: erfolgreich; Emulatorprüfungen siehe oben.
 
-## Monetarisierung – Testmodus
-- Web: H5 Games Ads nur mit `ADS.client` (weiter leer) + Einwilligung. Portale: nur Portal-SDK. App: nur AdMob-Testanzeigen (Google-Test-IDs) + Einwilligung.
-- Shop mit 5 Produkten (Vorschläge 1,99–4,99 €), nur Kosmetik, Testkäufe ohne Zahlung, `/api/iap/verify` bestätigt Testkäufe und lehnt echte ohne Store-Zugangsdaten ab (501). Keine echten Einnahmen, keine Kosten.
-
-## NEXUS-Umsatzüberwachung (echte Zähler)
-`GET https://ringflucht-api.luedeckemurat.workers.dev/api/stats` liefert:
-views, starts, runs, shares, runSeconds, avgRunSeconds, installs, errors, adImpressions, rewardedAds, interstitialAds, iapCount, iapTest, iapRevenueCents, uniqueVisitors, returningVisitors, players, adsByPlatform, adRevenueEur (0), iapRevenueEur (0).
-- Werbeeinnahmen und IAP-Umsatz bleiben 0, bis echte Abrechnungsdaten vorliegen; Zähler sind Ereignisse, kein Geld.
-- Kosten: 0 € (JDK, Android SDK, Capacitor, AdMob-Test, Emulator sind kostenlos).
-
-## Spiel-Update 18.12.2026 – Endlose Schwierigkeit und Stufen
-- Schwierigkeit steigt ohne Stopp: schneller Anstieg in der ersten Minute, danach langsamer Anstieg bis 2 Stunden (Geschwindigkeit, Lücke, Rotation, Sprungweite).
-- Stufen alle 30 Sekunden: HUD „Stufe N“, Aufstiegs-Ton und Hinweis, beste Stufe wird gespeichert, Ergebnis zeigt die Stufe.
-- Bestenlisten-Prüfung auf dem Server angepasst (gleiche Formel in `worker/src/engine.js`), max. geprüfte Zeit 4 Stunden, max. 20.000 Eingaben, Session 5 Stunden.
-- Live: ringflucht.muray-d.de und ringflucht-api. Tests: Browser 119/119, API 26/26, Portal-SDK 24/24, Shop 12/12, PWA 12/12.
-- Portal-Pakete neu gebaut (Standardsprache Englisch auf Portalen).
+## Offene Aufgaben (Eigentümer)
+1. Push auf GitHub freigeben (dann ist auch GitHub Pages aktuell).
+2. Google-Play-Konto (25 USD, Karte, Ausweis, Android-Handy), danach Store-Eintrag, Datensicherheit, IARC und 12-Tester-Test.
+3. Entscheidung AdMob: echte App-ID/Einheiten + Einwilligung (CMP/UMP) oder Werbung im Play-Build aus.
+4. Echte In-App-Käufe: Play Billing + Produkte + Service Account; bis dahin Testmodus.
+5. Unabhängige Person spielt das Spiel komplett (Testleitfaden); danach CrazyGames-Checkliste und Einreichung (Termin: vor 21.12. oder ab 11.01.).
+6. Anmeldungen GameDistribution/GamePix/Y8; GameDistribution-Seite zeigt Anwendungsfehler; Y8 App-ID/Game-ID eintragen.
+7. Videos/Trailer/QR-Grafiken freigeben und posten.
+8. iOS: Mac/Xcode nötig.
+9. Optional: AdSense/H5 Games Ads für die Web-Version beantragen.

@@ -27,6 +27,12 @@ fs.cpSync(path.join(ROOT, 'pwa', 'icons'), path.join(SITE, 'icons'), { recursive
 fs.cpSync(path.join(ROOT, 'pwa', 'splash'), path.join(SITE, 'splash'), { recursive: true });
 // Support page (static HTML, linked from stores and the app footer)
 if (fs.existsSync(path.join(ROOT, 'support.html'))) fs.copyFileSync(path.join(ROOT, 'support.html'), path.join(SITE, 'support.html'));
+// Android APK download (stable URL for QR codes): https://ringflucht.muray-d.de/downloads/ringflucht.apk
+const apkSrc = path.join(ROOT, 'dist', 'ringflucht-5.0.0-release.apk');
+if (fs.existsSync(apkSrc)) {
+  fs.mkdirSync(path.join(SITE, 'downloads'), { recursive: true });
+  fs.copyFileSync(apkSrc, path.join(SITE, 'downloads', 'ringflucht.apk'));
+}
 
 const today = new Date().toISOString().slice(0, 10);
 fs.writeFileSync(path.join(SITE, 'sitemap.xml'),
@@ -61,5 +67,9 @@ fs.writeFileSync(path.join(SITE, '_headers'),
   Cache-Control: public, max-age=604800
 /splash/*
   Cache-Control: public, max-age=604800
+/downloads/ringflucht.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="ringflucht-5.0.0.apk"
+  Cache-Control: public, max-age=300
 `);
 console.log('site built:', fs.readdirSync(SITE).join(', '));

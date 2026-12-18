@@ -360,7 +360,7 @@
       hudFree: 'Freies Spiel', hudDaily: 'Tageslauf', hudWeekly: 'Wochenlauf', hudTutorial: 'Anleitung',
       level: 'Stufe', levelUp: (n) => 'Stufe ' + n + '!',
       bestShort: 'Bestzeit', bestTime: (v) => 'Bestzeit ' + v + ' s', newBest: 'Neue Bestzeit!', newDaily: 'Neue Tagesbestzeit!', newWeekly: 'Neue Wochenbestzeit!',
-      overDaily: 'Tageslauf', overWeekly: 'Wochenlauf', overTutorial: 'Anleitung',
+      overDaily: 'Tageslauf', overWeekly: 'Wochenlauf', overTutorial: 'Anleitung', overFree: 'Freies Spiel',
       friendBanner: (v) => 'Freund schaffte ' + v + ' s. Schlag das!', friendWon: (v) => 'Freund geschlagen! (' + v + ' s)', friendLost: (v, d) => 'Freund: ' + v + ' s – nur ' + d + ' s gefehlt',
       again: 'Nochmal', share: 'Teilen', menuBtn: 'Menü', retry: 'Zeit erneut senden',
       shareLabelDaily: 'RINGFLUCHT Tageslauf', shareLabelWeekly: 'RINGFLUCHT Wochenlauf', shareLabelFree: 'RINGFLUCHT Freies Spiel',
@@ -401,7 +401,7 @@
       hudFree: 'Free Play', hudDaily: 'Daily Run', hudWeekly: 'Weekly Run', hudTutorial: 'Tutorial',
       level: 'Level', levelUp: (n) => 'Level ' + n + '!',
       bestShort: 'Best', bestTime: (v) => 'Best ' + v + ' s', newBest: 'New best time!', newDaily: 'New daily best!', newWeekly: 'New weekly best!',
-      overDaily: 'Daily Run', overWeekly: 'Weekly Run', overTutorial: 'Tutorial',
+      overDaily: 'Daily Run', overWeekly: 'Weekly Run', overTutorial: 'Tutorial', overFree: 'Free Play',
       friendBanner: (v) => 'A friend scored ' + v + ' s. Beat that!', friendWon: (v) => 'Friend beaten! (' + v + ' s)', friendLost: (v, d) => 'Friend: ' + v + ' s – only ' + d + ' s short',
       again: 'Again', share: 'Share', menuBtn: 'Menu', retry: 'Send time again',
       shareLabelDaily: 'RINGFLUCHT daily run', shareLabelWeekly: 'RINGFLUCHT weekly run', shareLabelFree: 'RINGFLUCHT free play',
@@ -736,7 +736,7 @@
     }
 
     if (mode !== 'tutorial' && level > num('bestLevel')) store.set('bestLevel', level);
-    const label = (mode === 'daily' ? L().overDaily + ' · ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' · ' + isoWeek() : L().overFree) + (mode === 'tutorial' ? '' : ' · ' + L().level + ' ' + level);
+    const label = (mode === 'daily' ? L().overDaily + ' · ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' · ' + isoWeek() : mode === 'tutorial' ? L().overTutorial : L().overFree) + (mode === 'tutorial' ? '' : ' · ' + L().level + ' ' + level);
     overMode.textContent = label;
     overTime.textContent = fmt(t);
 

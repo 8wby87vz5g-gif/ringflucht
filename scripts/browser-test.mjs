@@ -46,6 +46,8 @@ async function testView(browser, spec) {
   const { name, contextOptions, mobile } = spec;
   console.log(`\n=== ${name} ===`);
   const context = await browser.newContext(contextOptions);
+  // Deterministic start: skip the automatic first-visit tutorial (tested separately via #btnTutorial).
+  await context.addInitScript(() => { try { localStorage.setItem('ringflucht.v1.visited', '1'); localStorage.setItem('ringflucht.v1.tutorialDone', '1'); } catch (_) {} });
   const page = await context.newPage();
   const errors = attachErrors(page, name);
 
@@ -250,6 +252,8 @@ async function testPortals(browser) {
   const port = server.address().port;
   for (const dir of dirs) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    // Skip the automatic first-visit tutorial so the menu stays open during the package checks.
+    await context.addInitScript(() => { try { localStorage.setItem('ringflucht.v1.visited', '1'); localStorage.setItem('ringflucht.v1.tutorialDone', '1'); } catch (_) {} });
     const page = await context.newPage();
     // Simulate missing portal SDK: the game must stay playable.
     await page.route('**/*', route => {

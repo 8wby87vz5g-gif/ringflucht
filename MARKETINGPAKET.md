@@ -17,7 +17,7 @@ Stand: 18. Dezember 2026. Alles hier ist echt erstellt oder als Vorlage fertig z
 
 ## 2. Gameplay-Kurzvideos (10 Stück) – Konzepte und Skripte
 
-**Ehrlicher Stand:** 10 fertige Videodateien wurden **nicht** erstellt. Es gibt kein Aufnahme-Tool in dieser Umgebung. Die Skripte unten sind fertig zum Aufnehmen mit OBS (kostenlos) oder Handy-Bildschirmaufnahme. Jeder Clip ist 10–20 s lang, Hochformat 9:16, ohne Musik-Copyright-Stress (kostenlose Musik: YouTube Audio Library, Pixabay Music – Lizenz beim Download prüfen und in einer Liste festhalten).
+**Stand 18.12.2026:** Die zehn Videos sind inzwischen fertig erstellt (siehe Abschnitt 7 unten und `docs/MARKETING-5.0.md`). Die Tabelle bleibt als Konzeptübersicht stehen.
 
 | # | Titel | Länge | Ablauf | Text auf dem Bild |
 |---|---|---|---|---|

@@ -2,6 +2,14 @@
 
 Stand 18.12.2026. Alles hier Beschriebene ist auf diesem Windows-Rechner gebaut und, wo angegeben, getestet.
 
+## Stand Release 5.0 (18.12.2026)
+
+- Version 5.0.0, versionCode 2, Ziel-API 36 (Android 16), Mindest-API 23; AGP 8.10.1, Gradle 8.11.1.
+- Neue Builds: `dist/ringflucht-5.0.0-release.aab`, `dist/ringflucht-5.0.0-release.apk`, `dist/ringflucht-5.0.0-debug.apk`; Desktop-Kopie `C:\Users\luede\Desktop\RINGFLUCHT-5.0.0.apk`. Alte 4.0-Dateien in `dist/archive-4.0/`.
+- Fehler behoben: fehlender Text `overFree` („undefined“ in Freies Spiel), CORS für `https://localhost` (Bestenliste/Zählung in der App), weißer Streifen im Vollbild (dunkler Fensterhintergrund).
+- Im Emulator (Pixel 7, API 35) geprüft: Vollbild, Bestenliste, Einwilligung, Belohnte Testanzeige mit Reward, Vollbild-Testanzeige nach der 3. freien Runde, Testkauf + Persistenz, Wiederherstellen-Hinweis. Nachweise in `marketing/screenshots/app-5/`.
+- Play-Vorbereitung: `docs/PLAY-RELEASE-5.0.md`. Echte AdMob-IDs und Play Billing stehen noch aus.
+
 ## 1. PWA (Mission 2) – live
 
 - URL: https://ringflucht.muray-d.de/

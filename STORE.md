@@ -1,6 +1,6 @@
-# RINGFLUCHT – Store-Materialien (Entwurf, Stand 18.12.2026)
+# RINGFLUCHT – Store-Materialien (Stand 18.12.2026, Release 5.0)
 
-Alles hier ist vorbereitet, nichts ist eingereicht oder veröffentlicht.
+Alles hier ist vorbereitet, nichts ist eingereicht oder veröffentlicht. Ablauf und aktuelle Play-Regeln: `docs/PLAY-RELEASE-5.0.md`.
 
 ## App-Titel und Kurzbeschreibung (je 9 Sprachen)
 
@@ -57,15 +57,16 @@ Paid content note: skins and “remove ads” are cosmetic only. No purchase giv
 
 ## Assets
 
-- App-Icon: `pwa/icons/icon-512.png` (512), `icon-1024.png` (1024), Android-Adaptive-Icons und iOS-AppIcon in `mobile/android/.../mipmap-*` bzw. `mobile/ios/App/.../Assets.xcassets`.
+- App-Icon: `pwa/icons/icon-512.png` (512×512 RGBA, 156 KB), `icon-1024.png` (1024), Android-Adaptive-Icons und iOS-AppIcon in `mobile/android/.../mipmap-*` bzw. `mobile/ios/App/.../Assets.xcassets`.
 - Splash: `pwa/splash/*` und native Splash-Dateien.
-- Screenshots Mobil: `marketing/screenshots/05-menu-mobile.png`, `06-gameplay-mobile.png`, `03-game-over.png` (Store verlangt meist 1080×1920 oder 1242×2688 – vor Upload hochskalieren oder neu aufnehmen).
-- Feature-Grafik: `marketing/promo/ad-03-banner.jpg` (als Vorlage; Play verlangt 1024×500).
-- Gameplay-Trailer und zehn Kurzvideos: `marketing/videos/` (20 MP4, 1080×1920; Trailer noch nicht geschnitten).
+- Play-Screenshots (echt, 1080×1920): `marketing/store/screenshots/01-menu.png`, `02-gameplay.png`, `03-game-over.png`, `04-skins.png`, `05-achievements.png`.
+- Feature-Grafik: `marketing/promo/feature-graphic-1024x500.png` (1024×500, RGB, 518 KB).
+- App-Trailer: `marketing/videos/trailer-ringflucht-de.mp4` und `-en.mp4` (1920×1080, 25 s).
+- Gameplay-Kurzvideos: `marketing/videos/` (20 MP4, 1080×1920).
+- QR-Code-Grafiken: `marketing/qr/` (APK-Download und PWA).
 - Datenschutz: https://ringflucht.muray-d.de/datenschutz · Support: https://ringflucht.muray-d.de/support · Impressum: https://ringflucht.muray-d.de/impressum
 
 ## Noch offen
 
 - In-Game-Sprachen: derzeit Deutsch und Englisch. Die sieben weiteren Sprachen sind hier für den Store vorbereitet, aber noch nicht im Spiel eingebaut.
-- Store-Screenshots im Play-Format, Feature-Grafik 1024×500, Trailer.
-- Echte AdMob-IDs, Play-Billing-Produkte, Steuer-/Entwicklerkonto.
+- Echte AdMob-IDs (oder Werbung im Play-Build aus), Play-Billing-Produkte, Entwicklerkonto und 12-Tester-Test.

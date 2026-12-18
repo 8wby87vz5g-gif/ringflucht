@@ -6,11 +6,11 @@
   "stats": {
     "day": "2026-12-18",
     "today": {
-      "views": 45,
-      "starts": 45,
-      "runs": 10,
+      "views": 77,
+      "starts": 98,
+      "runs": 22,
       "shares": 0,
-      "runSeconds": 30.9,
+      "runSeconds": 67.7,
       "avgRunSeconds": 3.1,
       "installs": 0,
       "errors": 0,
@@ -22,11 +22,11 @@
       "iapRevenueCents": 0
     },
     "total": {
-      "views": 45,
-      "starts": 45,
-      "runs": 10,
+      "views": 77,
+      "starts": 98,
+      "runs": 22,
       "shares": 0,
-      "runSeconds": 30.9,
+      "runSeconds": 67.7,
       "avgRunSeconds": 3.1,
       "installs": 0,
       "errors": 0,
@@ -37,9 +37,9 @@
       "iapTest": 0,
       "iapRevenueCents": 0
     },
-    "uniqueVisitors": 43,
+    "uniqueVisitors": 65,
     "returningVisitors": 0,
-    "players": 10,
+    "players": 22,
     "adsByPlatform": {
       "android": 0,
       "ios": 0,
@@ -48,7 +48,7 @@
     },
     "adRevenueEur": 0,
     "iapRevenueEur": 0,
-    "note": "Ad and IAP revenue stay 0 until payout reports exist; counters are events, not money."
+    "note": "Ad and IAP revenue stay 0 until payout reports exist; counters are events, not money. Values include own tests and test attachments."
   },
   "revenue": {
     "adsEur": 0,
@@ -62,9 +62,16 @@
     {
       "name": "Web/PWA",
       "url": "https://ringflucht.muray-d.de/",
-      "status": "live, installable",
+      "status": "live, installable, release 5.0",
       "revenueEur": 0,
       "paymentAccount": "none needed; AdSense/H5 Games Ads not applied"
+    },
+    {
+      "name": "APK download",
+      "url": "https://ringflucht.muray-d.de/downloads/ringflucht.apk",
+      "status": "live, Android 5.0.0 signed APK (20.6 MB)",
+      "revenueEur": 0,
+      "paymentAccount": "none"
     },
     {
       "name": "itch.io",
@@ -75,7 +82,7 @@
     },
     {
       "name": "CrazyGames",
-      "status": "package ready (dist/portals/ringflucht-crazygames.zip), SDK test passed, not submitted",
+      "status": "package ready (dist/portals/ringflucht-crazygames.zip), SDK test passed, not submitted; independent human test open",
       "revenueEur": 0,
       "paymentAccount": "account 'muray' logged in; payout not set up"
     },
@@ -99,9 +106,9 @@
     },
     {
       "name": "Android",
-      "status": "Capacitor 7, de.muray.games.ringflucht 4.0.0; debug APK and release AAB built, emulator tested, not in Play Store",
+      "status": "Capacitor 7, de.muray.games.ringflucht 5.0.0 (versionCode 2, target API 36); release AAB/APK built and emulator tested; not in Play Store",
       "revenueEur": 0,
-      "paymentAccount": "Google Play/AdMob not set up (25 USD developer account missing); AdMob test ads only"
+      "paymentAccount": "Google Play/AdMob not set up (25 USD developer account missing); AdMob test ads and test purchases only"
     },
     {
       "name": "iOS",
@@ -110,9 +117,16 @@
       "paymentAccount": "not set up"
     }
   ],
+  "testEvidence": {
+    "androidRewardedTestAd": "marketing/screenshots/app-5/rewarded-testad.jpg",
+    "androidInterstitialTestAd": "marketing/screenshots/app-5/interstitial-testad.jpg",
+    "androidShopTestPurchasePersisted": "marketing/screenshots/app-5/shop-testpurchase-persisted.jpg",
+    "androidShopRestoreTestMode": "marketing/screenshots/app-5/shop-restore-testmode.jpg"
+  },
   "openTasks": [
-    "Submit portal packages (CrazyGames, GameDistribution, GamePix, Y8) and set up payouts there",
-    "Google Play developer account, real AdMob IDs, Play Billing",
+    "Owner: approve git push (GitHub Pages behind live)",
+    "Submit portal packages (CrazyGames after independent human test, GameDistribution, GamePix, Y8) and set up payouts",
+    "Google Play developer account, real AdMob IDs or ads off in Play build, Play Billing",
     "Apply for AdSense/H5 Games Ads for the web version",
     "iOS build needs a Mac with Xcode",
     "Track real player numbers once portals and stores are live (via /api/stats)"

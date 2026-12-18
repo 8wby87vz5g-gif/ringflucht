@@ -55,3 +55,10 @@ Die Portal-Adapter sind **nicht gegen die echten SDKs getestet**, weil dafür De
 - **Y8 braucht App-ID und Game-ID** aus dem Developer-Portal (nach Anmeldung). Dann neu bauen: `Y8_APP_ID=... Y8_GAME_ID=... node tools/build-portals.mjs`.
 - **Anmeldung nötig (Eigentümer):** CrazyGames, GameDistribution, GamePix, Y8 zeigen im Profil nur Anmelde-/Registrierungsseiten. Danach Einreichung mit den fertigen ZIPs; Vertragsbedingungen vor dem Absenden vorlegen.
 - **Poki:** nicht begonnen (Exklusivität).
+
+## Stand 18.12.2026 (Final Release 5.0)
+
+- Portal-Pakete nach dem `overFree`-Fix neu gebaut (`node tools/build-portals.mjs`): `dist/portals/ringflucht-*.zip` (5 Stück, je ca. 33 KB), Standardsprache Englisch, Y8-IDs weiter leer.
+- CrazyGames: Einreichung vollständig vorbereitet (`docs/CRAZYGAMES-EINREICHUNG.md`). Der Checklistenpunkt „Jemand anderes hat das Spiel von Anfang bis Ende getestet“ bleibt unbestätigt, bis eine unabhängige Person den Test nach `docs/CRAZYGAMES-TESTLEITFADEN.md` gemacht hat. Hinweis: Neue Einreichungen pausieren 21.12.2026–10.01.2027 für Entwickler ohne gestartetes Spiel.
+- Portal-Sitzungen: `node scripts/session-check.mjs` konnte keine angemeldeten Portal-Konten bestätigen (Chrome sperrt die Cookie-Datei; CrazyGames zeigt „Einloggen“). GameDistribution zeigt weiter einen Anwendungsfehler; GamePix und Y8 brauchen eine Anmeldung durch den Eigentümer.
+- Keine Pakete eingereicht, keine Verträge abgeschlossen, keine Einnahmen.

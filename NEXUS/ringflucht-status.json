@@ -1,10 +1,13 @@
 {
   "project": "RINGFLUCHT",
   "updated": "2026-12-18",
-  "mission": "Mobile Global Launch 4.0",
+  "mission": "Final Release 5.0",
   "repo": "https://github.com/8wby87vz5g-gif/ringflucht",
+  "localCommit": "fb83ce6 + Release 5.0 changes (not pushed)",
+  "originMain": "e04f489",
   "links": {
     "domain": "https://ringflucht.muray-d.de/",
+    "apkDownload": "https://ringflucht.muray-d.de/downloads/ringflucht.apk",
     "githubPages": "https://8wby87vz5g-gif.github.io/ringflucht/",
     "itchio": "https://ringflucht.itch.io/ringflucht",
     "itchioDonate": "https://ringflucht.itch.io/ringflucht/donate",
@@ -17,18 +20,25 @@
     "manifest": "/manifest.webmanifest",
     "serviceWorker": "/sw.js",
     "offline": true,
-    "testsLocal": "12/12",
-    "testsLive": "12/12"
+    "installGuide": "docs/PWA-INSTALLATION.md"
   },
   "mobile": {
     "android": {
       "framework": "Capacitor 7",
       "packageId": "de.muray.games.ringflucht",
-      "versionName": "4.0.0",
-      "debugApk": "mobile/android/app/build/outputs/apk/debug/app-debug.apk",
-      "releaseAab": "mobile/android/app/build/outputs/bundle/release/app-release.aab",
-      "emulatorTest": "installed and launched on Pixel 7 AVD / Android 15 API 35; fullscreen menu rendered; AdMob plugin listeners registered; no crash in logcat",
-      "playStatus": "not submitted (needs developer account, store listing review, real AdMob IDs, billing)"
+      "versionName": "5.0.0",
+      "versionCode": 2,
+      "minSdk": 23,
+      "targetSdk": 36,
+      "agp": "8.10.1",
+      "releaseAab": "dist/ringflucht-5.0.0-release.aab",
+      "releaseApk": "dist/ringflucht-5.0.0-release.apk",
+      "debugApk": "dist/ringflucht-5.0.0-debug.apk",
+      "desktopApk": "C:/Users/luede/Desktop/RINGFLUCHT-5.0.0.apk",
+      "apkDownloadUrl": "https://ringflucht.muray-d.de/downloads/ringflucht.apk",
+      "emulatorTest": "installed 5.0.0 on Pixel 7 AVD / Android 15 API 35; fullscreen without white bar; leaderboard loads via CORS fix; consent dialog; rewarded test ad shown and reward granted (revived run 2.9s -> 4.9s); interstitial test ad shown after 3rd free run; shop test purchase persisted after restart; restore button shows test-mode hint; no crash",
+      "playStatus": "not submitted (needs developer account, identity/device verification, 12 testers 14 days closed test, real AdMob IDs or ads off, billing decision)",
+      "playGuide": "docs/PLAY-RELEASE-5.0.md"
     },
     "ios": {
       "project": "mobile/ios (Capacitor 7)",
@@ -36,43 +46,78 @@
     }
   },
   "monetization": {
-    "web": "H5 Games Ads only with ADS.client (still empty) + consent",
+    "web": "H5 Games Ads only with ADS.client (still empty) + consent; no ads active",
     "portals": "portal SDK only (CrazyGames, GameDistribution, GamePix, Y8)",
-    "native": "AdMob test ad units via @capacitor-community/admob 7.2.0, consent dialog, no ads during a run",
+    "native": "AdMob test ad units via @capacitor-community/admob 7.2.0; official Google test IDs; rewarded and interstitial tested in emulator; no ads during a run",
     "shop": ["remove_ads 2.99", "skins_neon 1.99", "skins_galaxy 2.99", "fx_gold 2.99", "starter 4.99"],
-    "iapMode": "test mode only; server /api/iap/verify returns ok for test:true and 501 live_not_configured without store credentials",
-    "shopTests": "12/12",
+    "iapMode": "test mode only; server /api/iap/verify returns ok for test:true and 501 live_not_configured without store credentials; no real payments",
+    "privacyRule": "no ads during a run; no purchase advantages on leaderboards",
     "itchio": {
       "pricing": "name your own price, minimum 0 EUR, suggested 2.99 EUR",
       "payoutMode": "direct to seller, currency EUR",
       "paypal": "connected (merchant id RY536Y7LFNEYQ)",
-      "donateButton": "live on game page (Unterstuetze dieses Spiel)",
       "donationsReceivedEur": 0
     }
   },
   "revenue": {
     "adRevenueEur": 0,
     "iapRevenueEur": 0,
+    "donationsEur": 0,
     "costsEur": 0,
     "profitEur": 0,
     "note": "Counters (installs, runs, ads, errors, iap) come from /api/stats. No simulated business numbers."
   },
-  "tests": {
+  "marketing": {
+    "videos": "20 MP4 (10 themes DE/EN) in marketing/videos",
+    "trailer": ["marketing/videos/trailer-ringflucht-de.mp4", "marketing/videos/trailer-ringflucht-en.mp4"],
+    "trailerSpec": "1920x1080, 25 s, H.264 + AAC",
+    "storeScreenshots": "marketing/store/screenshots/01-menu.png .. 05-achievements.png (1080x1920)",
+    "featureGraphic": "marketing/promo/feature-graphic-1024x500.png",
+    "qrDir": "marketing/qr",
+    "copy": "docs/MARKETING-5.0.md",
+    "published": false
+  },
+  "portals": {
+    "crazygames": {
+      "package": "dist/portals/ringflucht-crazygames.zip",
+      "status": "prepared, not submitted; independent human test required; new submissions paused 21.12.2026-10.01.2027 for developers without launched game",
+      "testerGuide": "docs/CRAZYGAMES-TESTLEITFADEN.md",
+      "submissionGuide": "docs/CRAZYGAMES-EINREICHUNG.md",
+      "checklistItem5": "open (not confirmed)"
+    },
+    "gamedistribution": { "status": "package ready, not submitted; portal page error; login needed" },
+    "gamepix": { "status": "package ready, not submitted; login needed" },
+    "y8": { "status": "package ready, not submitted; Y8_APP_ID/Y8_GAME_ID missing" }
+  },
+  "fixes": [
+    "overFree string missing: free play result showed undefined -> fixed for web, portals and app",
+    "CORS did not allow Origin https://localhost (Capacitor app): leaderboard/scores/events failed in app -> fixed in worker, deployed, API tests 26/26",
+    "white bar at top of Android fullscreen -> dark window background; verified in emulator",
+    "4.0 APK/AAB contained an older game state -> rebuilt as 5.0.0 with current index.html"
+  ],
+  "tested": {
     "apiLocal": "26/26 passed",
+    "androidEmulator": "rewarded test ad, interstitial test ad after 3rd free run, consent, shop test purchase + persistence, restore hint, leaderboard load",
     "browserLive": "119/119 passed",
-    "portalSdk": "24/24 passed",
-    "pwaLocal": "12/12 passed",
-    "pwaLive": "12/12 passed",
-    "shop": "12/12 passed"
+    "shop": "12/12 passed",
+    "pwa": "12/12 passed",
+    "portalSdk": "24/24 passed"
+  },
+  "security": {
+    "secretsInTrackedFiles": "none found (git grep for keys/tokens/passwords/private keys)",
+    "keystoreTracked": false,
+    "envTracked": false,
+    "pushApproved": false
   },
   "openTasks": [
-    "Owner: approve shop prices; create real AdMob app ID + ad units",
-    "Owner: Google Play developer account (25 USD), Play Billing products, service account for /api/iap/verify",
-    "Owner: Play Console data safety, content rating, store listing (STORE.md)",
-    "iOS build needs a Mac with Xcode or approved free GitHub Actions macOS run",
-    "Owner login at CrazyGames / GameDistribution / GamePix / Y8, then submit portal packages",
-    "itch.io donations: done (PayPal connected, donate page live); optional: tax info in itch.io settings",
-    "In-game languages: DE/EN live; 7 more languages prepared in STORE.md only",
-    "Trailer and store screenshots in Play format; feature graphic 1024x500"
+    "Owner: approve git push (GitHub Pages is behind live)",
+    "Owner: Google Play developer account (25 USD, card, ID, Android device), then closed test with 12 testers for 14 days",
+    "Owner: real AdMob app ID + ad units with consent (CMP/UMP) or switch ads off in the Play build",
+    "Owner: Play Billing plugin + products + service account for /api/iap/verify, or keep test mode",
+    "Owner: independent person completes the game test (docs/CRAZYGAMES-TESTLEITFADEN.md), then CrazyGames submission",
+    "Owner: log in to GameDistribution/GamePix/Y8; Y8 App ID/Game ID",
+    "Owner: approve publishing marketing assets",
+    "iOS build needs a Mac with Xcode",
+    "Check 16 KB page size support before production (required for updates from 01.02.2027)"
   ]
 }

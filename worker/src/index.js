@@ -49,6 +49,8 @@ function originAllowed(o) {
   if (!o) return false;
   if (o === 'https://8wby87vz5g-gif.github.io') return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o)) return true;
+  // Capacitor Android/iOS WebView origin for the installed app.
+  if (o === 'https://localhost') return true;
   if (o === 'https://ringflucht.muray-d.de') return true;
   // Game portals that embed the game in an iframe.
   return /^https:\/\/([a-z0-9-]+\.)?(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone|muray-d\.de)$/.test(o);
