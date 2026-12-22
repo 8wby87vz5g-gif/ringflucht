@@ -119,6 +119,9 @@
   .linkBtn { background: none; border: 0; padding: 6px 4px; color: #9db7ff; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
   .foot { margin: 2px 0 0; font-size: .8rem; opacity: .8; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
   .foot a { color: #9db7ff; }
+  .foot .footBrand { display: inline-flex; align-items: center; opacity: .72; }
+  .foot .footBrand:hover { opacity: 1; }
+  .foot .footBrand img { display: block; height: 15px; width: auto; }
   #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
     background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
     opacity: 0; transition: opacity .2s, transform .2s; z-index: 50; max-width: 88vw; text-align: center; pointer-events: none; }
@@ -192,7 +195,7 @@
   </div>
   <div id="stats" class="stats"></div>
   <p class="hint" id="hintText"></p>
-  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a> · <a href="support.html">Support</a><button id="adPrefs" class="linkBtn hidden"></button></p>
+  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a> · <a href="support.html">Support</a> · <a class="footBrand" href="https://muraven.muray-d.de/" target="_blank" rel="noopener" aria-label="MURAVÉN Dachmarke (öffnet in neuem Tab)"><img src="muraven-dachmarke.png" alt="MURAVÉN Dachmarke" width="72" height="21" loading="lazy" decoding="async"></a><button id="adPrefs" class="linkBtn hidden"></button></p>
 </div>
 
 <div id="over" class="overlay hidden">
