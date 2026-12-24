@@ -41,7 +41,7 @@ const ADAPTERS = {
     }catch(e){ fin(false); }
     setTimeout(function(){ if(!done && type!=='rewarded') fin(true); }, 12000);
   }); }
-  window.RingfluchtPortal={ hideExternalLinks:true, audioMuted:audioMuted,
+  window.RingfluchtPortal={ hideExternalLinks:true, adsEnabled:true, audioMuted:audioMuted,
     loadingDone:function(){ safe(function(){ sdk&&sdk.game&&sdk.game.loadingStop&&sdk.game.loadingStop(); }); },
     gameplayStart:function(){ safe(function(){ sdk&&sdk.game&&sdk.game.loadingStop&&sdk.game.loadingStop(); sdk&&sdk.game&&sdk.game.gameplayStart&&sdk.game.gameplayStart(); }); },
     gameplayEnd:function(){ safe(function(){ sdk&&sdk.game&&sdk.game.gameplayStop&&sdk.game.gameplayStop(); }); },
@@ -63,7 +63,7 @@ const ADAPTERS = {
     }catch(e){ fin(false); }
     setTimeout(function(){ if(!done && type!=='rewarded') fin(true); }, 15000);
   }); }
-  window.RingfluchtPortal={ hideExternalLinks:true, audioMuted:audioMuted,
+  window.RingfluchtPortal={ hideExternalLinks:true, adsEnabled:true, audioMuted:audioMuted,
     loadingDone:function(){}, gameplayStart:function(){}, gameplayEnd:function(){},
     rewarded:function(){ return ad('rewarded'); },
     interstitial:function(){ return ad('interstitial'); } };
@@ -82,7 +82,7 @@ const ADAPTERS = {
       Promise.resolve(fn.call(GamePix.ads)).then(function(r){ adAudio=false; if(kind==='rewarded') resolve(r===true || (r && r.success!==false) || (r && r.rewarded===true)); else resolve(true); }).catch(function(){ adAudio=false; resolve(false); });
     }catch(e){ adAudio=false; resolve(false); }
   }); }
-  window.RingfluchtPortal={ hideExternalLinks:true, audioMuted:audioMuted,
+  window.RingfluchtPortal={ hideExternalLinks:true, adsEnabled:true, audioMuted:audioMuted,
     loadingDone:function(){ safe(function(){ GamePix.lifecycle&&GamePix.lifecycle.loading&&GamePix.lifecycle.loading(100); GamePix.lifecycle&&GamePix.lifecycle.loaded&&GamePix.lifecycle.loaded(); }); },
     gameplayStart:function(){ safe(function(){ GamePix.lifecycle&&GamePix.lifecycle.gameStart&&GamePix.lifecycle.gameStart(); }); },
     gameplayEnd:function(){ safe(function(){ GamePix.lifecycle&&GamePix.lifecycle.gameEnd&&GamePix.lifecycle.gameEnd(); }); },
@@ -129,7 +129,7 @@ const ADAPTERS = {
     }catch(e){ fin(false); }
     setTimeout(function(){ if(!done) fin(false); }, 20000);
   }); }
-  window.RingfluchtPortal={ hideExternalLinks:true, audioMuted:audioMuted,
+  window.RingfluchtPortal={ hideExternalLinks:true, adsEnabled:true, audioMuted:audioMuted,
     loadingDone:function(){}, gameplayStart:function(){}, gameplayEnd:function(){},
     rewarded:function(){ return ad('rewarded'); },
     interstitial:function(){ return ad('interstitial'); } };

@@ -26,3 +26,5 @@ trailer-build.log
 emulator-run.log
 web-tests-*.log
 dist/archive-4.0/
+
+dist/gamemonetize/package/

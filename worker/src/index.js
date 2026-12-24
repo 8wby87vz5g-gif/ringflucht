@@ -53,7 +53,7 @@ function originAllowed(o) {
   if (o === 'https://localhost') return true;
   if (o === 'https://ringflucht.muray-d.de') return true;
   // Game portals that embed the game in an iframe.
-  return /^https:\/\/([a-z0-9-]+\.)?(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone|muray-d\.de)$/.test(o);
+  return /^https:\/\/([a-z0-9-]+\.)?(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone|gamemonetize\.com|gamemonetize\.co|gamemonetize\.games|muray-d\.de)$/.test(o);
 }
 
 function corsHeaders(o) {

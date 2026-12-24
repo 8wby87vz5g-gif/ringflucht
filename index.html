@@ -291,11 +291,12 @@
   const API = 'https://ringflucht-api.luedeckemurat.workers.dev';
   // Base URL for share links. On portals the game runs in an iframe, so use the public page instead.
   const PUBLIC_URL = 'https://ringflucht.muray-d.de/';
-  const PORTAL = window.RingfluchtPortal || null; // set by portal builds (CrazyGames, GameDistribution, GamePix, Y8)
+  const PORTAL = window.RingfluchtPortal || null; // set by portal builds (CrazyGames, GameDistribution, GamePix, Y8, GameMonetize)
+  const portalAdPlaying = () => !!(PORTAL && typeof PORTAL.adPlaying === 'function' && PORTAL.adPlaying());
   if (PORTAL && PORTAL.hideExternalLinks) { $('foot').classList.add('hidden'); }
   function shareBase() {
     const h = (location.hostname || '').toLowerCase();
-    if (location.protocol === 'https:' && !/(^|\.)(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone)$/.test(h)) return location.origin + location.pathname;
+    if (location.protocol === 'https:' && !/(^|\.)(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone|gamemonetize\.(com|co|games))$/.test(h)) return location.origin + location.pathname;
     return PUBLIC_URL;
   }
   // Google H5 Games Ads (AdSense). Put the publisher ID here (e.g. 'ca-pub-1234567890123456') to turn ads on. Empty = ads off.
@@ -674,6 +675,7 @@
 
   // ---------- Flow ----------
   function start(m) {
+    if (portalAdPlaying()) return;
     flushPending();
     if ((m === 'daily' || m === 'weekly') && navigator.onLine === false) { toast(L().offlineBoard); m = 'free'; }
     if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
@@ -797,7 +799,7 @@
       }
     }
   }
-  function resume() { if (state === 'paused') { state = 'play'; last = 0; show(pauseEl, false); if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} } } }
+  function resume() { if (state === 'paused' && !portalAdPlaying()) { state = 'play'; last = 0; show(pauseEl, false); if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} } } }
   function openPanel(id) {
     panelReturn = state === 'menu' ? 'menu' : 'menu';
     state = 'panel'; show(menu, false);
@@ -847,8 +849,21 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = false; recordInput(); }
   });
 
+  function pauseGame() {
+    state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; recordInput();
+    if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
+  }
+  // Portal SDKs that announce ads by event (GameMonetize) must be able to stop a running round.
+  if (PORTAL && PORTAL.bindGame) {
+    let pausedByAd = false;
+    PORTAL.bindGame({
+      pause() { if (state === 'play') { pausedByAd = true; pauseGame(); } },
+      resume() { if (pausedByAd) { pausedByAd = false; if (!document.hidden) resume(); } }
+    });
+  }
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { if (state === 'play' && mode !== 'tutorial') { state = 'paused'; show(pauseEl, true); ptrs.clear(); keys.left = false; keys.right = false; recordInput(); if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} } } }
+    if (document.hidden) { if (state === 'play' && mode !== 'tutorial') pauseGame(); }
     else last = 0;
   });
 
@@ -1105,6 +1120,8 @@
 
   // ---------- Loop ----------
   function frame(now) {
+    // An iframe can report size 0 at first and get its real size without a resize event. Then no ring would be drawn or hit.
+    if (window.innerWidth !== W || window.innerHeight !== H) resize();
     if (!last) last = now;
     let dt = (now - last) / 1000; last = now;
     if (dt > 0.05) dt = 0.05;
@@ -1210,7 +1227,8 @@
 
   // ---------- Rewarded ads: one "second chance" per run (AdSense/H5 or portal SDK) ----------
   function adsConfigured() { return !!ADS.client || (typeof hasAdMob === 'function' && hasAdMob()); }
-  function adsAllowed() { return adsConfigured() && (store.get('consent') === 'yes' || !!PORTAL); }
+  // Portal builds have no own ad account: there the portal SDK decides about ads and consent.
+  function adsAllowed() { return PORTAL ? !!PORTAL.adsEnabled : adsConfigured() && store.get('consent') === 'yes'; }
   function renderConsent() {
     show(consentEl, adsConfigured() && !PORTAL && !store.get('consent'));
     show(adPrefs, adsConfigured() && !PORTAL);
