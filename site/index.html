@@ -66,6 +66,12 @@
   .bigTime { font-size: clamp(4rem, 20vw, 7rem); font-weight: 900; line-height: .9; font-variant-numeric: tabular-nums;
     background: linear-gradient(180deg, #fff, #9db7ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .bigTime small { font-size: .35em; margin-left: .15em; font-weight: 800; }
+  .playNow { min-height: 68px; font-size: 1.4rem; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(320px, 84vw); }
+  .modes .btn { width: 100%; min-height: 50px; font-size: .95rem; line-height: 1.2; padding: 6px 8px; border-radius: 15px; }
+  .overRow { display: flex; gap: 8px; width: min(320px, 84vw); }
+  .shareImg { display: block; width: auto; max-width: 100%; height: min(338px, 42vh); margin: 0 auto; border-radius: 14px; }
+  .goalHit #hudBest { color: #8dffb0; opacity: 1; font-weight: 800; }
   .stats { font-size: .9rem; opacity: .82; line-height: 1.6; font-variant-numeric: tabular-nums; }
   .hint { font-size: .85rem; opacity: .62; line-height: 1.6; margin: 2px 0 0; }
   .topRow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -119,9 +125,13 @@
   .linkBtn { background: none; border: 0; padding: 6px 4px; color: #9db7ff; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
   .foot { margin: 2px 0 0; font-size: .8rem; opacity: .8; display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
   .foot a { color: #9db7ff; }
+  .foot .footBrand { display: inline-flex; align-items: center; opacity: .72; }
+  .foot .footBrand:hover { opacity: 1; }
+  .foot .footBrand img { display: block; height: 15px; width: auto; }
   #toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
     background: #1b2440; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: .92rem;
     opacity: 0; transition: opacity .2s, transform .2s; z-index: 50; max-width: 88vw; text-align: center; pointer-events: none; }
+  #over:not(.hidden) ~ #toast { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
   #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
   #toast.ach { bottom: calc(84px + env(safe-area-inset-bottom)); background: #12324a; border-color: rgba(34,211,238,.6); }
   #upd { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; display: none; border: 1px solid rgba(255,210,63,.65); background: #1a2440; color: #ffe9a8; font-weight: 800; font-size: .85rem; padding: 9px 16px; border-radius: 999px; cursor: pointer; }
@@ -137,6 +147,19 @@
   .shopBuy { min-width: 88px; padding: 9px 12px; white-space: nowrap; }
   .instStep { text-align: left; font-size: .95rem; line-height: 1.5; opacity: .92; margin: 6px 0 2px; }
   .instStep b { color: #ffe9a8; }
+
+  /* Landscape phones and small windows: two columns, nothing hidden below the fold */
+  @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+    .playNow { min-height: 50px; font-size: 1.15rem; }
+    .modes { grid-template-columns: repeat(4, 1fr); width: min(680px, 92vw); }
+    .modes .btn { min-height: 46px; font-size: .88rem; }
+    #over { gap: 5px; }
+    #over .bigTime { font-size: 3.2rem; }
+    #over .btn { min-height: 42px; padding: 5px 14px; font-size: 1rem; }
+    #over .banner { padding: 5px 14px; }
+    .panel { max-height: 92vh; }
+    #hudBest, #hudLevel { text-align: left; margin-top: 0; line-height: 1.5; }
+  }
 
   /* High contrast mode */
   @media (max-height: 760px) {
@@ -180,10 +203,13 @@
   <div class="logo">RING<span>FLUCHT</span></div>
   <p class="tag" id="tagline"></p>
   <div id="challenge" class="banner hidden"></div>
-  <button id="btnDaily" class="btn primary">▶ Tageslauf</button>
-  <button id="btnWeekly" class="btn">🗓️ Wochenlauf</button>
-  <button id="btnTutorial" class="btn">Anleitung</button>
-  <button id="btnFree" class="btn">Freies Spiel</button>
+  <button id="btnFree" class="btn primary playNow">▶ Jetzt spielen</button>
+  <div class="modes">
+    <button id="btnDaily" class="btn">Tageslauf</button>
+    <button id="btnWeekly" class="btn">Wochenlauf</button>
+    <button id="btnC60" class="btn">60-Sekunden-Challenge</button>
+    <button id="btnTutorial" class="btn">Wie spielen?</button>
+  </div>
   <label class="nameRow"><span id="nameLabel"></span><input id="nameInput" maxlength="16" placeholder="Spieler" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done"></label>
   <div id="board" class="board">
     <div class="boardTabs"><button id="tabDaily" class="on"></button><button id="tabWeekly"></button></div>
@@ -192,7 +218,7 @@
   </div>
   <div id="stats" class="stats"></div>
   <p class="hint" id="hintText"></p>
-  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a> · <a href="support.html">Support</a><button id="adPrefs" class="linkBtn hidden"></button></p>
+  <p class="foot" id="foot"><a href="datenschutz.html" id="lnkPrivacy">Datenschutz</a> · <a href="impressum.html" id="lnkImprint">Impressum</a> · <a href="support.html">Support</a> · <a class="footBrand" href="https://muraven.muray-d.de/" target="_blank" rel="noopener" aria-label="MURAVÉN Dachmarke (öffnet in neuem Tab)"><img src="muraven-dachmarke.png" alt="MURAVÉN Dachmarke" width="72" height="21" loading="lazy" decoding="async"></a><button id="adPrefs" class="linkBtn hidden"></button></p>
 </div>
 
 <div id="over" class="overlay hidden">
@@ -206,8 +232,23 @@
   <button id="btnRevive" class="btn revive hidden">Zweite Chance – Werbeclip ansehen</button>
   <button id="lbRetry" class="btn ghost hidden">Zeit erneut senden</button>
   <button id="btnAgain" class="btn primary">Nochmal</button>
-  <button id="btnShare" class="btn">Teilen</button>
-  <button id="btnMenu" class="btn ghost">Menü</button>
+  <button id="btnShare" class="btn">Freunde herausfordern</button>
+  <ol id="overBoard" class="boardList board hidden"></ol>
+  <div class="overRow">
+    <button id="btnBoard" class="btn ghost small hidden">Bestenliste</button>
+    <button id="btnMenu" class="btn ghost small">Menü</button>
+  </div>
+</div>
+
+<div id="sharePanel" class="overlay hidden" role="dialog" aria-labelledby="shareTitle">
+  <div class="panel">
+    <h2 id="shareTitle">Freunde herausfordern</h2>
+    <img id="shareImg" class="shareImg" alt="" width="270" height="338">
+    <button id="shareNative" class="btn primary hidden"></button>
+    <button id="shareCopy" class="btn"></button>
+    <button id="shareSave" class="btn"></button>
+    <button id="shareClose" class="btn ghost"></button>
+  </div>
 </div>
 
 <div id="pause" class="overlay hidden">
@@ -223,6 +264,8 @@
     <div class="setRow"><span id="setMotionLbl">Bewegung reduzieren</span><button id="setMotion"></button></div>
     <div class="setRow"><span id="setContrastLbl">Hoher Kontrast</span><button id="setContrast"></button></div>
     <div class="setRow"><span id="setLangLbl">Sprache</span><button id="setLang">DE</button></div>
+    <div class="setRow" id="statsChoice"><span id="setStatsLbl"></span><button id="setStats" aria-labelledby="setStatsLbl"></button></div>
+    <p class="hint" id="statsHint"></p>
     <button id="setClose" class="btn primary"></button>
   </div>
 </div>
@@ -289,8 +332,9 @@
   // Base URL for share links. On portals the game runs in an iframe, so use the public page instead.
   const PUBLIC_URL = 'https://ringflucht.muray-d.de/';
   const PORTAL = window.RingfluchtPortal || null; // set by portal builds (CrazyGames, GameDistribution, GamePix, Y8)
-  if (PORTAL && PORTAL.hideExternalLinks) { $('foot').classList.add('hidden'); }
+  if (PORTAL && PORTAL.hideExternalLinks) { $('foot').classList.add('hidden'); $('btnShare').classList.add('hidden'); }
   function shareBase() {
+    if (NATIVE || PORTAL) return PUBLIC_URL;
     const h = (location.hostname || '').toLowerCase();
     if (location.protocol === 'https:' && !/(^|\.)(itch\.io|itch\.zone|crazygames\.com|poki\.com|poki\.io|gamedistribution\.com|gamepix\.com|y8\.com|y8\.zone)$/.test(h)) return location.origin + location.pathname;
     return PUBLIC_URL;
@@ -310,9 +354,9 @@
   // Native shell (Android/iOS via Capacitor): haptic feedback + native lifecycle hooks.
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   // Store release safety: in the native app there are no test ads and no simulated purchases.
-  // Web keeps the clearly labelled demo/test mode. Real native purchases need a billing plugin.
-  const IAP_TEST = !NATIVE;
-  const IAP_AVAILABLE = IAP_TEST || !!(NATIVE && window.Capacitor.Plugins && (window.Capacitor.Plugins.CdvPurchase || window.Capacitor.Plugins.StoreKit));
+  // Only an explicit local QA run may offer simulated purchases.
+  const IAP_TEST = !NATIVE && !PORTAL && ['127.0.0.1', 'localhost'].includes(location.hostname) && location.protocol === 'http:' && new URLSearchParams(location.search).get('qaShop') === '1';
+  const IAP_AVAILABLE = IAP_TEST;
   function vib(ms) {
     try {
       if (store.get('haptics') === '0') return;
@@ -354,21 +398,24 @@
   // ---------- Languages ----------
   const STR = {
     de: {
-      tagline: 'Ein Tippen. Zwei Seiten. Kein Ende.', daily: '▶ Tageslauf', weekly: '🗓️ Wochenlauf', tutorial: 'Wie spielen?', free: 'Freies Spiel',
-      nameLabel: 'Dein Name', namePh: 'Spieler', boardDaily: 'Heute', boardWeekly: 'Diese Woche',
+      tagline: 'Dreh dich in die Lücken. Überlebe so lange wie möglich.', daily: 'Tageslauf', weekly: 'Wochenlauf', tutorial: 'Wie spielen?', free: '▶ Jetzt spielen',
+      c60: '60-Sekunden-Challenge', goal: (v) => 'Ziel ' + v + ' s', goalHit: (v) => 'Ziel geschafft: ' + v + ' s', c60Won: 'Geschafft! 60 Sekunden überlebt.', c60Lost: (d) => 'Noch ' + d + ' s bis zu den 60 Sekunden.',
+      nextSkin: (n, v) => 'Nächstes Ziel: Farbe ' + n + ' ab ' + v + ' s', streakNow: (n) => n === 1 ? 'Serie gestartet. Komm morgen wieder!' : 'Serie: ' + n + ' Tage. Komm morgen wieder!', boardBtn: 'Bestenliste',
+      shareTitle: 'Freunde herausfordern', shareNative: 'Teilen', shareCopy: 'Text und Link kopieren', shareSave: 'Bild speichern', shareClose: 'Zurück', cardAsk: 'Schaffst du mehr?', cardAlt: (v) => 'Rekordkarte: ' + v + ' Sekunden überlebt', copyFail: 'Kopieren nicht möglich. Link: ',
+      nameLabel: 'Spitzname (öffentlich)', namePh: 'Spieler', boardDaily: 'Heute', boardWeekly: 'Diese Woche',
       boardEmptyDay: 'Noch keine Zeiten heute. Sei der Erste!', boardEmptyWeek: 'Noch keine Zeiten diese Woche. Sei der Erste!',
       boardLoading: 'Lade Bestenliste …', boardError: 'Bestenliste gerade nicht erreichbar.', boardPlayers: 'Spieler', boardPlayersWeek: 'Spieler diese Woche',
       stats: (b, d, s) => 'Bestzeit: <b>' + b + '</b><br>Tagesbestzeit: <b>' + d + '</b>' + (s > 0 ? ' · Serie: <b>' + s + (s === 1 ? ' Tag' : ' Tage') + '</b>' : ''),
-      hint: 'Tippe links oder rechts · oder ← → / A D<br>Überlebe die Ringe so lange wie möglich.<br>Tages- und Wochenlauf kommen automatisch in die Bestenliste.',
+      hint: 'Linke oder rechte Seite halten · oder ← → / A D<br>Tages- und Wochenlauf kommen automatisch in die Bestenliste.',
       privacy: 'Datenschutz', imprint: 'Impressum', adPrefs: 'Werbe-Einstellungen',
       hudFree: 'Freies Spiel', hudDaily: 'Tageslauf', hudWeekly: 'Wochenlauf', hudTutorial: 'Anleitung',
       level: 'Stufe', levelUp: (n) => 'Stufe ' + n + '!',
       bestShort: 'Bestzeit', bestTime: (v) => 'Bestzeit ' + v + ' s', newBest: 'Neue Bestzeit!', newDaily: 'Neue Tagesbestzeit!', newWeekly: 'Neue Wochenbestzeit!',
       overDaily: 'Tageslauf', overWeekly: 'Wochenlauf', overTutorial: 'Anleitung', overFree: 'Freies Spiel',
       friendBanner: (v) => 'Freund schaffte ' + v + ' s. Schlag das!', friendWon: (v) => 'Freund geschlagen! (' + v + ' s)', friendLost: (v, d) => 'Freund: ' + v + ' s – nur ' + d + ' s gefehlt',
-      again: 'Nochmal', share: 'Teilen', menuBtn: 'Menü', retry: 'Zeit erneut senden',
+      again: 'Nochmal', share: 'Freunde herausfordern', menuBtn: 'Menü', retry: 'Zeit erneut senden',
       shareLabelDaily: 'RINGFLUCHT Tageslauf', shareLabelWeekly: 'RINGFLUCHT Wochenlauf', shareLabelFree: 'RINGFLUCHT Freies Spiel',
-      shareText: (l, v) => l + ': ' + v + ' s überlebt! Schaffst du mehr?', copied: 'Text kopiert – jetzt teilen!',
+      shareText: (l, v) => l + ': ' + v + ' Sekunden überlebt. Schaffst du mehr?', copied: 'Text kopiert – jetzt teilen!',
       sending: 'Sende Zeit an die Bestenliste …', rankOf: (r, n) => 'Platz ' + r + ' von ' + n + ' in der Bestenliste',
       rateWait: 'Zu schnell nacheinander. Bitte gleich nochmal senden.', lbError: 'Bestenliste gerade nicht erreichbar.', lbNoSession: 'Runde ohne Server gestartet. Zeit kann nicht gesendet werden.',
       paused: 'PAUSE', resume: 'Weiter', quit: 'Zum Menü',
@@ -379,7 +426,7 @@
       settings: 'Einstellungen', sound: 'Ton', on: 'AN', off: 'AUS', reduceMotion: 'Bewegung reduzieren', highContrast: 'Hoher Kontrast', language: 'Sprache', close: 'Fertig',
       skins: 'Farben', skinsTitle: 'Farben & Skins', achTitle: 'Erfolge', locked: 'Gesperrt', selected: 'Gewählt', skUnlockBest: (v) => 'Ab ' + v + ' s Bestzeit', skUnlockStreak: (v) => 'Ab ' + v + ' Tagen Serie', skUnlockRuns: (v) => 'Ab ' + v + ' Runden',
       achUnlocked: (n) => 'Erfolg freigeschaltet: ' + n,
-      tutStep1: 'Tippe links oder rechts, um dich zu drehen.', tutStep2: 'Dreh dich in die Lücke im Ring!', tutStep3: 'Super! Weiche den Ringen aus.', tutHit: 'Autsch! Triff immer die Lücke.', tutDone: 'Anleitung geschafft! Viel Spaß!',
+      tutStep1: 'Halte die linke oder rechte Seite (oder ← →), um dich zu drehen.', tutStep2: 'Dreh dich in die Lücke im Ring!', tutStep3: 'Super! Weiche den Ringen aus.', tutHit: 'Autsch! Triff immer die Lücke.', tutDone: 'Jetzt gilt es: Überlebe so lange wie möglich!',
       knapp: 'KNAPP!',
       install: 'App installieren', installTitle: 'RINGFLUCHT als App', installHow: 'Installiere RINGFLUCHT auf deinem Gerät. Dann startet das Spiel im Vollbild und läuft auch offline.',
       installAndroid: 'Android (Chrome): Tippe unten auf „Jetzt installieren“ oder öffne das Browser-Menü ⋮ und wähle „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.',
@@ -395,21 +442,24 @@
       shopCancelled: 'Kauf abgebrochen.', shopFailed: 'Kauf konnte nicht bestätigt werden.', shopUnavailable: 'Der Shop ist in dieser Version noch nicht verfügbar.'
     },
     en: {
-      tagline: 'One tap. Two sides. No end.', daily: '▶ Daily Run', weekly: '🗓️ Weekly Run', tutorial: 'How to play', free: 'Free Play',
-      nameLabel: 'Your name', namePh: 'Player', boardDaily: 'Today', boardWeekly: 'This week',
+      tagline: 'Turn into the gaps. Survive as long as you can.', daily: 'Daily Run', weekly: 'Weekly Run', tutorial: 'How to play', free: '▶ Play now',
+      c60: '60-second challenge', goal: (v) => 'Goal ' + v + ' s', goalHit: (v) => 'Goal reached: ' + v + ' s', c60Won: 'You did it! 60 seconds survived.', c60Lost: (d) => d + ' s short of 60 seconds.',
+      nextSkin: (n, v) => 'Next goal: ' + n + ' color at ' + v + ' s', streakNow: (n) => n === 1 ? 'Streak started. Come back tomorrow!' : 'Streak: ' + n + ' days. Come back tomorrow!', boardBtn: 'Leaderboard',
+      shareTitle: 'Challenge friends', shareNative: 'Share', shareCopy: 'Copy text and link', shareSave: 'Save image', shareClose: 'Back', cardAsk: 'Can you beat that?', cardAlt: (v) => 'Record card: survived ' + v + ' seconds', copyFail: 'Copying is not possible. Link: ',
+      nameLabel: 'Public nickname', namePh: 'Player', boardDaily: 'Today', boardWeekly: 'This week',
       boardEmptyDay: 'No times today yet. Be the first!', boardEmptyWeek: 'No times this week yet. Be the first!',
       boardLoading: 'Loading leaderboard …', boardError: 'Leaderboard not reachable right now.', boardPlayers: 'players', boardPlayersWeek: 'players this week',
       stats: (b, d, s) => 'Best time: <b>' + b + '</b><br>Daily best: <b>' + d + '</b>' + (s > 0 ? ' · Streak: <b>' + s + (s === 1 ? ' day' : ' days') + '</b>' : ''),
-      hint: 'Tap left or right · or ← → / A D<br>Survive the rings as long as you can.<br>Daily and weekly runs go to the leaderboard automatically.',
+      hint: 'Hold the left or right side · or ← → / A D<br>Daily and weekly runs go to the leaderboard automatically.',
       privacy: 'Privacy', imprint: 'Legal notice', adPrefs: 'Ad settings',
       hudFree: 'Free Play', hudDaily: 'Daily Run', hudWeekly: 'Weekly Run', hudTutorial: 'Tutorial',
       level: 'Level', levelUp: (n) => 'Level ' + n + '!',
       bestShort: 'Best', bestTime: (v) => 'Best ' + v + ' s', newBest: 'New best time!', newDaily: 'New daily best!', newWeekly: 'New weekly best!',
       overDaily: 'Daily Run', overWeekly: 'Weekly Run', overTutorial: 'Tutorial', overFree: 'Free Play',
       friendBanner: (v) => 'A friend scored ' + v + ' s. Beat that!', friendWon: (v) => 'Friend beaten! (' + v + ' s)', friendLost: (v, d) => 'Friend: ' + v + ' s – only ' + d + ' s short',
-      again: 'Again', share: 'Share', menuBtn: 'Menu', retry: 'Send time again',
+      again: 'Again', share: 'Challenge friends', menuBtn: 'Menu', retry: 'Send time again',
       shareLabelDaily: 'RINGFLUCHT daily run', shareLabelWeekly: 'RINGFLUCHT weekly run', shareLabelFree: 'RINGFLUCHT free play',
-      shareText: (l, v) => l + ': survived ' + v + ' s! Can you beat that?', copied: 'Text copied – now share it!',
+      shareText: (l, v) => l + ': survived ' + v + ' seconds. Can you beat that?', copied: 'Text copied – now share it!',
       sending: 'Sending time to the leaderboard …', rankOf: (r, n) => 'Rank ' + r + ' of ' + n + ' on the leaderboard',
       rateWait: 'Too fast in a row. Please send again in a moment.', lbError: 'Leaderboard not reachable right now.', lbNoSession: 'Run started without server. Time cannot be sent.',
       paused: 'PAUSED', resume: 'Resume', quit: 'To menu',
@@ -420,7 +470,7 @@
       settings: 'Settings', sound: 'Sound', on: 'ON', off: 'OFF', reduceMotion: 'Reduce motion', highContrast: 'High contrast', language: 'Language', close: 'Done',
       skins: 'Colors', skinsTitle: 'Colors & skins', achTitle: 'Achievements', locked: 'Locked', selected: 'Selected', skUnlockBest: (v) => 'From ' + v + ' s best time', skUnlockStreak: (v) => 'From ' + v + ' day streak', skUnlockRuns: (v) => 'From ' + v + ' runs',
       achUnlocked: (n) => 'Achievement unlocked: ' + n,
-      tutStep1: 'Tap left or right to turn.', tutStep2: 'Turn into the gap in the ring!', tutStep3: 'Great! Dodge the rings.', tutHit: 'Ouch! Always hit the gap.', tutDone: 'Tutorial done! Have fun!',
+      tutStep1: 'Hold the left or right side (or ← →) to turn.', tutStep2: 'Turn into the gap in the ring!', tutStep3: 'Great! Dodge the rings.', tutHit: 'Ouch! Always hit the gap.', tutDone: 'Now for real: survive as long as you can!',
       knapp: 'CLOSE!',
       install: 'Install app', installTitle: 'RINGFLUCHT as an app', installHow: 'Install RINGFLUCHT on your device. It starts full screen and also works offline.',
       installAndroid: 'Android (Chrome): Tap “Install now” below, or open the browser menu ⋮ and choose “Install app” or “Add to Home screen”.',
@@ -567,14 +617,16 @@
   let shake = 0, flash = 0, nearT = 0, nearRun = 0, overT = 0, overShown = false;
   let trail = [], clock = 0, last = 0, runId = 0;
   let revived = false, adBusy = false, adsLoaded = false, invuln = 0, pendingDaily = null, lastScore = 0, lastScoreMeta = null;
-  let friendScore = null, panelReturn = 'menu';
+  let friendScore = null, friendMode = null, panelReturn = 'menu';
+  let c60 = false, goalV = 0, goalDone = false, shareUrl = '', shareTxt = '', shareFile = null, shareSeq = 0;
   let tutMoved = false, tutPassed = 0, tutHit = 0;
   let boardTab = 'daily', boardSeq = 0;
   let runEvents = [], lastD = 0, eventsFull = false, simAcc = 0, level = 1;
   const SIM_STEP = 1 / 120;
-  const VID = (() => { let v = store.get('vid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('vid', v); } return v; })();
+  function getVisitorId() { let v = store.get('vid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); store.set('vid', v); } return v; }
   function track(e, extra) {
-    if (!API) return;
+    if (!API || PORTAL || store.get('usageOptIn') !== '1') return;
+    const VID = getVisitorId();
     try { fetch(API + '/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify(Object.assign({ e: e, v: VID }, extra || {})) }).catch(() => {}); } catch (_) {}
   }
   let portalInterstitialRuns = 0;
@@ -586,8 +638,12 @@
   if (highContrast) document.body.classList.add('hc');
 
   try {
-    const p = new URLSearchParams(location.search).get('s');
-    if (p != null) { const n = parseFloat(p); if (Number.isFinite(n) && n > 0 && n < 10000) friendScore = round1(n); }
+    const q = new URLSearchParams(location.search), p = q.get('s');
+    if (p != null && /^\d{1,4}([.,]\d+)?$/.test(p)) { const n = parseFloat(p.replace(',', '.')); if (n > 0 && n < 10000) friendScore = round1(n); }
+    // Same rings only while the shared day or week is still running; otherwise the time is the target in free play.
+    if (friendScore != null && q.get('c') === 'daily' && q.get('d') === dateStr()) friendMode = 'daily';
+    if (friendScore != null && q.get('c') === 'weekly' && q.get('d') === isoWeek()) friendMode = 'weekly';
+    if (friendScore != null && q.get('c') === 'c60') friendMode = 'c60';
   } catch (_) {}
 
   // ---------- Particles (fixed pool) ----------
@@ -615,7 +671,13 @@
     if (friendScore != null && !PORTAL) { challengeEl.textContent = L().friendBanner(fmt(friendScore)); challengeEl.classList.remove('hidden'); }
     else challengeEl.classList.add('hidden');
   }
-  function renderHudBest() { hudBest.textContent = L().bestTime(fmt(num('best'))); }
+  function renderHudBest() { hudBest.textContent = goalV > 0 ? (goalDone ? L().goalHit(fmt(goalV)) : L().goal(fmt(goalV))) : L().bestTime(fmt(num('best'))); }
+  function nextGoalText() {
+    if (mode === 'daily' && num('streak') > 0) return L().streakNow(num('streak'));
+    const best = Math.max(num('best'), num('dailyBest'), num('weeklyBest'));
+    const n = SKINS.find(k => k.unlock && k.unlock.type === 'best' && k.unlock.v > best);
+    return n ? L().nextSkin(n.name[lang] || n.name.de, n.unlock.v) : '';
+  }
   function renderTutHint() {
     const el = $('tutHint');
     if (mode !== 'tutorial' || state !== 'play') { el.classList.add('hidden'); return; }
@@ -670,12 +732,21 @@
   }
 
   // ---------- Flow ----------
-  function start(m) {
+  function playNow() {
+    if (!store.get('tutorialDone')) return start('tutorial');
+    if (friendMode === 'c60') return start('free', true);
+    start(friendMode || 'free');
+  }
+  function start(m, challenge60) {
     flushPending();
+    closeShare(); show($('overBoard'), false);
     if ((m === 'daily' || m === 'weekly') && navigator.onLine === false) { toast(L().offlineBoard); m = 'free'; }
     if (PORTAL && PORTAL.gameplayEnd) { try { PORTAL.gameplayEnd(); } catch (_) {} }
     audio();
     mode = m; state = 'play'; t = 0; pAng = -Math.PI / 2;
+    c60 = !!challenge60 && m === 'free'; goalDone = false;
+    goalV = m === 'tutorial' ? 0 : c60 ? 60 : friendScore != null ? friendScore : 0;
+    document.body.classList.remove('goalHit');
     revived = false; invuln = 0; adBusy = false;
     walls.length = 0; wallCount = 0; prevGc = -Math.PI / 2; spawnT = m === 'tutorial' ? 1.3 : 0.8;
     ptrs.clear(); keys.left = false; keys.right = false;
@@ -689,7 +760,7 @@
     show(menu, false); show(over, false); show(pauseEl, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false);
     reviveMsg.textContent = ''; show(btnRevive, false);
     hud.classList.remove('hidden');
-    hudMode.textContent = m === 'daily' ? L().hudDaily : m === 'weekly' ? L().hudWeekly : m === 'tutorial' ? L().hudTutorial : L().hudFree;
+    hudMode.textContent = m === 'daily' ? L().hudDaily : m === 'weekly' ? L().hudWeekly : m === 'tutorial' ? L().hudTutorial : c60 ? L().c60 : L().hudFree;
     hudTime.textContent = lang === 'de' ? '0,0' : '0.0';
     hudLevel.textContent = L().level + ' 1';
     renderHudBest(); renderTutHint();
@@ -698,7 +769,7 @@
     if (PORTAL && PORTAL.gameplayStart) { try { PORTAL.gameplayStart(); } catch (_) {} }
   }
   function toMenu() {
-    flushPending();
+    flushPending(); closeShare(); show($('overBoard'), false);
     state = 'menu'; walls.length = 0; trail.length = 0; ptrs.clear(); keys.left = false; keys.right = false;
     reviveMsg.textContent = ''; show(btnRevive, false);
     $('tutHint').classList.add('hidden');
@@ -740,7 +811,7 @@
     }
 
     if (mode !== 'tutorial' && level > num('bestLevel')) store.set('bestLevel', level);
-    const label = (mode === 'daily' ? L().overDaily + ' · ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' · ' + isoWeek() : mode === 'tutorial' ? L().overTutorial : L().overFree) + (mode === 'tutorial' ? '' : ' · ' + L().level + ' ' + level);
+    const label = (mode === 'daily' ? L().overDaily + ' · ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' · ' + isoWeek() : mode === 'tutorial' ? L().overTutorial : c60 ? L().c60 : L().overFree) + (mode === 'tutorial' ? '' : ' · ' + L().level + ' ' + level);
     overMode.textContent = label;
     overTime.textContent = fmt(t);
 
@@ -752,15 +823,19 @@
       overBest.classList.remove('hot'); overBest.classList.remove('hidden');
     }
 
-    const friendBeaten = friendScore != null && t > friendScore;
-    if (friendScore != null) {
+    const friendBeaten = friendScore != null && rT > friendScore;
+    if (c60) {
+      overFriend.textContent = rT >= 60 ? L().c60Won : L().c60Lost(fmt(60 - rT));
+      overFriend.classList.toggle('hot', rT >= 60); overFriend.classList.remove('hidden');
+      if (rT >= 60) store.set('c60', '1');
+    } else if (friendScore != null) {
       overFriend.classList.remove('hidden');
       if (friendBeaten) { overFriend.textContent = L().friendWon(fmt(friendScore)); overFriend.classList.add('hot'); }
-      else { overFriend.textContent = L().friendLost(fmt(friendScore), fmt(friendScore - t)); overFriend.classList.remove('hot'); }
+      else { overFriend.textContent = L().friendLost(fmt(friendScore), fmt(Math.max(0.1, friendScore - rT))); overFriend.classList.remove('hot'); }
     } else overFriend.classList.add('hidden');
 
-    const streak = num('streak');
-    overStats.innerHTML = (mode === 'daily' ? L().stats(fmt(num('best')) + ' s', fmt(todayBest()) + ' s', streak) : L().stats(fmt(num('best')) + ' s', fmt(mode === 'weekly' ? weekBest() : todayBest()) + ' s', streak));
+    overStats.textContent = nextGoalText();
+    show($('btnBoard'), !!API && !PORTAL && (mode === 'daily' || mode === 'weekly') && navigator.onLine !== false);
 
     if (newBest) { tone(660, .09, 'triangle', .14, null, 0.34); tone(880, .14, 'triangle', .14, null, 0.44); }
     renderHudBest();
@@ -768,18 +843,19 @@
     else if (mode === 'weekly') pendingDaily = { time: rT, mode: 'weekly', day: isoWeek(), events: runEvents.slice() };
     else pendingDaily = null;
     track('run', { m: mode, d: rT });
+    if (friendScore != null && store.get('usageOptIn') === '1' && !store.get('refrun.' + dateStr())) { store.set('refrun.' + dateStr(), '1'); track('refrun'); }
 
     checkAchievements({ nearRun: nearRun, friendBeaten: friendBeaten });
 
     // Daily and weekly runs are verified on the server, so a second chance is only offered in free play.
-    const canRevive = !revived && mode === 'free' && (adsAllowed() || !!PORTAL);
+    const canRevive = !revived && mode === 'free' && adsAllowed();
     if (canRevive) show(btnRevive, true);
     else flushPending();
 
     // Optional interstitial of the portal SDK (not on daily/weekly top runs before the score is sent, not in free play spam).
-    if (PORTAL && PORTAL.interstitial && !revived && mode === 'free') {
+    if (PORTAL && PORTAL.adsEnabled && PORTAL.interstitial && !revived && mode === 'free') {
       portalInterstitialRuns++;
-      if (portalInterstitialRuns % 3 === 0) { setTimeout(() => { try { PORTAL.interstitial(); } catch (_) {} }, 900); }
+      if (portalInterstitialRuns % 3 === 0) { const endedRun = runId; setTimeout(() => { if (state !== 'over' || runId !== endedRun || adBusy || revived) return; try { PORTAL.interstitial(); } catch (_) {} }, 900); }
     }
     // AdMob interstitial in the native app: free play only, after the round ended, every 3rd run, only with consent.
     if (hasAdMob() && adsAllowed() && !PORTAL && !revived && mode === 'free') {
@@ -825,6 +901,7 @@
 
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (shareOpen()) { if (e.code === 'Escape') { e.preventDefault(); closeShare(); } return; }
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') { keys.left = true; recordInput(); if (state === 'play') { e.preventDefault(); if (mode === 'tutorial') { tutMoved = true; renderTutHint(); } } }
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') { keys.right = true; recordInput(); if (state === 'play') { e.preventDefault(); if (mode === 'tutorial') { tutMoved = true; renderTutHint(); } } }
     else if (e.code === 'Escape') {
@@ -834,8 +911,8 @@
     else if (e.code === 'Space' || e.code === 'Enter') {
       if (document.activeElement && document.activeElement.tagName === 'BUTTON') return;
       if (e.repeat) return;
-      if (state === 'menu') { e.preventDefault(); start('free'); }
-      else if (state === 'over' && overT <= 0) { e.preventDefault(); start(mode); }
+      if (state === 'menu') { e.preventDefault(); playNow(); }
+      else if (state === 'over' && overT <= 0) { e.preventDefault(); start(mode, c60); }
       else if (state === 'paused') { e.preventDefault(); resume(); }
     }
   });
@@ -850,27 +927,90 @@
   });
 
   const blurBtn = b => b.addEventListener('click', () => b.blur());
-  ['btnDaily', 'btnWeekly', 'btnTutorial', 'btnFree', 'btnAgain', 'btnShare', 'btnMenu', 'btnResume', 'btnQuit', 'btnLang', 'btnAch', 'btnSkins', 'btnSettings'].forEach(id => blurBtn($(id)));
+  ['btnDaily', 'btnWeekly', 'btnTutorial', 'btnFree', 'btnC60', 'btnBoard', 'shareNative', 'shareCopy', 'shareSave', 'shareClose', 'btnAgain', 'btnShare', 'btnMenu', 'btnResume', 'btnQuit', 'btnLang', 'btnAch', 'btnSkins', 'btnSettings'].forEach(id => blurBtn($(id)));
   $('btnDaily').addEventListener('click', () => start('daily'));
   $('btnWeekly').addEventListener('click', () => start('weekly'));
   $('btnTutorial').addEventListener('click', () => start('tutorial'));
-  $('btnFree').addEventListener('click', () => start('free'));
-  $('btnAgain').addEventListener('click', () => start(mode === 'tutorial' ? 'tutorial' : mode));
+  $('btnFree').addEventListener('click', playNow);
+  $('btnC60').addEventListener('click', () => start('free', true));
+  $('btnAgain').addEventListener('click', () => start(mode, c60));
   $('btnMenu').addEventListener('click', toMenu);
   $('btnQuit').addEventListener('click', toMenu);
   $('btnResume').addEventListener('click', resume);
-  $('btnShare').addEventListener('click', async () => {
-    const label = mode === 'daily' ? L().shareLabelDaily + ' ' + dateStr() : mode === 'weekly' ? L().shareLabelWeekly + ' ' + isoWeek() : L().shareLabelFree;
-    const txt = L().shareText(label, fmt(t));
-    const url = shareBase().split('?')[0].split('#')[0] + '?s=' + round1(t);
-    try {
-      if (navigator.share) { await navigator.share({ title: 'RINGFLUCHT', text: txt, url }); track('share'); return; }
-      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt + ' ' + url); track('share'); toast(L().copied); return; }
-      toast(txt + ' ' + url);
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
-      toast(txt + ' ' + url);
+  // ---------- Record card + challenge link ----------
+  function shareOpen() { return !$('sharePanel').classList.contains('hidden'); }
+  function closeShare() { show($('sharePanel'), false); shareSeq++; }
+  function drawCard(time, label, lv) {
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+    const x = c.getContext('2d'), sk = currentSkin(), F = '"Segoe UI", system-ui, -apple-system, Roboto, sans-serif';
+    const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#101a44'); g.addColorStop(1, '#04060d'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    const ring = (rad, w, a, h, col) => {
+      x.save(); x.shadowColor = col.fill; x.shadowBlur = 40; x.lineWidth = w; x.strokeStyle = col.fill; x.beginPath(); x.arc(540, 710, rad, a + h, a + Math.PI * 2 - h); x.stroke(); x.restore();
+      x.lineWidth = 6; x.strokeStyle = col.edge; x.beginPath(); x.arc(540, 710, rad - w / 2 + 3, a + h, a + Math.PI * 2 - h); x.stroke();
+    };
+    ring(420, 54, -0.6, 0.32, sk.walls[0]); ring(328, 42, -2.3, 0.36, sk.walls[1 % sk.walls.length]);
+    x.beginPath(); x.arc(540 + Math.cos(-0.6) * 420, 710 + Math.sin(-0.6) * 420, 26, 0, Math.PI * 2); x.fillStyle = sk.player; x.fill();
+    x.beginPath(); x.arc(540 + Math.cos(-0.6) * 420, 710 + Math.sin(-0.6) * 420, 13, 0, Math.PI * 2); x.fillStyle = sk.dot; x.fill();
+    const fit = (txt, size, max, weight) => { do { x.font = weight + ' ' + size + 'px ' + F; size -= 4; } while (x.measureText(txt).width > max && size > 20); };
+    x.textBaseline = 'middle'; x.textAlign = 'left'; fit('RINGFLUCHT', 104, 900, 900);
+    const a = x.measureText('RING').width, b = x.measureText('FLUCHT').width, l = (1080 - a - b) / 2;
+    x.fillStyle = '#ffffff'; x.fillText('RING', l, 105);
+    const q = x.createLinearGradient(l + a, 0, l + a + b, 0); q.addColorStop(0, '#ff3d81'); q.addColorStop(1, '#ffd23f'); x.fillStyle = q; x.fillText('FLUCHT', l + a, 105);
+    x.textAlign = 'center'; x.fillStyle = '#ffffff'; fit(fmt(time) + ' s', 210, 520, 900); x.fillText(fmt(time) + ' s', 540, 685);
+    x.fillStyle = '#ffe9a8'; fit(L().level + ' ' + lv, 54, 480, 800); x.fillText(L().level + ' ' + lv, 540, 825);
+    x.fillStyle = '#cfd8ff'; fit(label, 46, 940, 700); x.fillText(label, 540, 190);
+    x.fillStyle = '#ffffff'; fit(L().cardAsk, 70, 940, 900); x.fillText(L().cardAsk, 540, 1225);
+    x.fillStyle = '#9db7ff'; fit('ringflucht.muray-d.de', 44, 940, 700); x.fillText('ringflucht.muray-d.de', 540, 1298);
+    return c;
+  }
+  $('btnShare').addEventListener('click', () => {
+    if (state !== 'over') return;
+    const time = round1(t), seq = ++shareSeq;
+    const label = mode === 'daily' ? L().overDaily + ' ' + dateStr() : mode === 'weekly' ? L().overWeekly + ' ' + isoWeek() : c60 ? L().c60 : L().overFree;
+    const period = mode === 'daily' ? '&c=daily&d=' + (pendingDaily || lastScore || {}).day : mode === 'weekly' ? '&c=weekly&d=' + (pendingDaily || lastScore || {}).day : c60 ? '&c=c60' : '';
+    shareUrl = shareBase().split('?')[0].split('#')[0] + '?s=' + time + period;
+    shareTxt = L().shareText('RINGFLUCHT ' + label, fmt(time));
+    $('shareTitle').textContent = L().shareTitle; $('shareNative').textContent = L().shareNative; $('shareCopy').textContent = L().shareCopy; $('shareSave').textContent = L().shareSave; $('shareClose').textContent = L().shareClose;
+    const card = drawCard(time, label, level);
+    $('shareImg').src = card.toDataURL('image/png'); $('shareImg').alt = L().cardAlt(fmt(time));
+    shareFile = null;
+    card.toBlob(blob => { if (blob && seq === shareSeq) { try { shareFile = new File([blob], 'ringflucht-' + String(time).replace('.', '-') + 's.png', { type: 'image/png' }); } catch (_) {} } }, 'image/png');
+    show($('shareNative'), !!navigator.share); $('shareCopy').classList.toggle('primary', !navigator.share);
+    show($('shareSave'), !NATIVE);
+    toastEl.classList.remove('on', 'ach');
+    show($('sharePanel'), true);
+  });
+  $('shareNative').addEventListener('click', async () => {
+    const data = { title: 'RINGFLUCHT', text: shareTxt, url: shareUrl };
+    try { if (shareFile && navigator.canShare && navigator.canShare({ files: [shareFile], text: shareTxt, url: shareUrl })) data.files = [shareFile]; } catch (_) {}
+    try { await navigator.share(data); track('share', { k: 'native' }); closeShare(); }
+    catch (err) { if (!err || err.name !== 'AbortError') copyShare(); }
+  });
+  async function copyShare() {
+    const full = shareTxt + ' ' + shareUrl; let done = false;
+    try { await navigator.clipboard.writeText(full); done = true; } catch (_) {
+      const a = document.createElement('textarea'); a.value = full; a.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text'; document.body.appendChild(a); a.select();
+      try { done = document.execCommand('copy'); } catch (_) {}
+      a.remove();
     }
+    if (done) { track('share', { k: 'copy' }); toast(L().copied); } else toast(L().copyFail + shareUrl);
+  }
+  $('shareCopy').addEventListener('click', copyShare);
+  $('shareSave').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = $('shareImg').src; a.download = shareFile ? shareFile.name : 'ringflucht.png'; document.body.appendChild(a); a.click(); a.remove();
+    track('share', { k: 'image' });
+  });
+  $('shareClose').addEventListener('click', closeShare);
+  $('btnBoard').addEventListener('click', async () => {
+    const el = $('overBoard');
+    if (!el.classList.contains('hidden')) { show(el, false); return; }
+    flushPending(); const id = runId;
+    try {
+      const res = await fetch(API + '/api/board?' + (mode === 'weekly' ? 'week=' + isoWeek() : 'date=' + dateStr()), { cache: 'no-store' });
+      if (!res.ok) throw new Error('http');
+      const data = await res.json(); if (id !== runId || state !== 'over') return;
+      fillRows(el, (data.top || []).slice(0, 5)); show(el, true); el.scrollIntoView({ block: 'nearest' });
+    } catch (_) { toast(L().boardError); }
   });
   $('tabDaily').addEventListener('click', () => { boardTab = 'daily'; renderBoardTabs(); loadBoard(); });
   $('tabWeekly').addEventListener('click', () => { boardTab = 'weekly'; renderBoardTabs(); loadBoard(); });
@@ -878,6 +1018,13 @@
   $('btnSettings').addEventListener('click', () => openPanel('settings'));
   $('btnSkins').addEventListener('click', () => openPanel('skins'));
   $('btnAch').addEventListener('click', () => openPanel('ach'));
+  $('setStats').addEventListener('click', () => {
+    const allow = store.get('usageOptIn') !== '1';
+    store.set('usageOptIn', allow ? '1' : '0');
+    if (allow) track('view');
+    else { try { localStorage.removeItem('ringflucht.v1.vid'); } catch (_) {} }
+    renderSettings();
+  });
   $('setClose').addEventListener('click', closePanel);
   $('skinsClose').addEventListener('click', closePanel);
   $('achClose').addEventListener('click', closePanel);
@@ -935,6 +1082,10 @@
           if (flash < 0.25) flash = 0.25;
         }
       }
+      if (goalV > 0 && !goalDone && round1(t) >= (c60 ? 60 : goalV + 0.1)) {
+        goalDone = true; document.body.classList.add('goalHit'); renderHudBest();
+        toast(L().goalHit(fmt(goalV)), true); tone(784, .1, 'triangle', .14); tone(1175, .18, 'triangle', .14, null, 0.1);
+      }
       const d = effectiveD();
       pAng += d * PSPEED * dt;
       if (invuln > 0) invuln -= dt;
@@ -964,7 +1115,7 @@
             tone(660, .07, 'triangle', .1);
             burst(px(), py(), 12, ['#22d3ee', '#ffffff'], 140);
             renderTutHint();
-            if (tutPassed >= 4) { store.set('tutorialDone', '1'); toast(L().tutDone, true); tone(784, .1, 'triangle', .14, null, 0.08); tone(1046, .16, 'triangle', .14, null, 0.18); toMenu(); return; }
+            if (tutPassed >= 4) { store.set('tutorialDone', '1'); toast(L().tutDone, true); tone(784, .1, 'triangle', .14, null, 0.08); tone(1046, .16, 'triangle', .14, null, 0.18); playNow(); return; }
           } else if (w.margin < 0.09) {
             nearT = 0.45; nearRun++;
             if (shake < 0.25) shake = 0.25;
@@ -1127,21 +1278,25 @@
     $('tabDaily').classList.toggle('on', boardTab === 'daily');
     $('tabWeekly').classList.toggle('on', boardTab === 'weekly');
   }
+  function fillRows(el, list) {
+    el.innerHTML = '';
+    const myName = (nameInput.value || '').trim().toLowerCase();
+    list.forEach((row, i) => {
+      const li = document.createElement('li');
+      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = (list.findIndex(x => Number(x.time) === Number(row.time)) + 1) + '.';
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(row.name);
+      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(Number(row.time) || 0) + ' s';
+      li.appendChild(rk); li.appendChild(nm); li.appendChild(tm);
+      if (myName && String(row.name).toLowerCase() === myName) li.classList.add('me');
+      el.appendChild(li);
+    });
+  }
   function renderBoard(top, total) {
     boardList.innerHTML = '';
     const weekly = boardTab === 'weekly';
     const list = (top || []).slice(0, 10);
     if (!list.length) { boardNote.textContent = weekly ? L().boardEmptyWeek : L().boardEmptyDay; return; }
-    const myName = (nameInput.value || '').trim().toLowerCase();
-    list.forEach((row, i) => {
-      const li = document.createElement('li');
-      const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = (i + 1) + '.';
-      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(row.name);
-      const tm = document.createElement('span'); tm.className = 'tm'; tm.textContent = fmt(Number(row.time) || 0) + ' s';
-      li.appendChild(rk); li.appendChild(nm); li.appendChild(tm);
-      if (myName && String(row.name).toLowerCase() === myName) li.classList.add('me');
-      boardList.appendChild(li);
-    });
+    fillRows(boardList, list);
     boardNote.textContent = total + ' ' + (weekly ? L().boardPlayersWeek : L().boardPlayers);
   }
   async function loadBoard() {
@@ -1207,13 +1362,13 @@
 
   // ---------- Rewarded ads: one "second chance" per run (AdSense/H5 or portal SDK) ----------
   function adsConfigured() { return !!ADS.client || (typeof hasAdMob === 'function' && hasAdMob()); }
-  function adsAllowed() { return adsConfigured() && (store.get('consent') === 'yes' || !!PORTAL); }
+  function adsAllowed() { return PORTAL ? !!PORTAL.adsEnabled : adsConfigured() && store.get('consent') === 'yes'; }
   function renderConsent() {
     show(consentEl, adsConfigured() && !PORTAL && !store.get('consent'));
     show(adPrefs, adsConfigured() && !PORTAL);
   }
   function updateReviveButton() {
-    if (state === 'over') show(btnRevive, adsAllowed() && !revived);
+    if (state === 'over') show(btnRevive, mode === 'free' && adsAllowed() && !revived);
   }
   let admobReady = false;
   function initAdMob() {
@@ -1237,7 +1392,7 @@
     document.head.appendChild(s);
   }
   function requestReviveAd() {
-    if (!adsAllowed() || revived || adBusy || state !== 'over') return;
+    if (mode !== 'free' || !adsAllowed() || revived || adBusy || state !== 'over') return;
     if (hasAdMob() && !PORTAL && window.Capacitor.Plugins.AdMob) {
       adBusy = true; show(btnRevive, false); reviveMsg.textContent = L().reviveLoading;
       (async () => {
@@ -1306,6 +1461,13 @@
     const cBtn = $('setContrast'); cBtn.textContent = highContrast ? L().on : L().off; cBtn.classList.toggle('on', highContrast);
     $('setLangLbl').textContent = L().language;
     $('setLang').textContent = lang === 'de' ? 'Deutsch' : 'English';
+    show($('statsChoice'), !PORTAL); show($('statsHint'), !PORTAL);
+    const enabled = store.get('usageOptIn') === '1';
+    $('setStatsLbl').textContent = lang === 'de' ? 'Nutzungsstatistik' : 'Usage statistics';
+    $('statsHint').textContent = lang === 'de' ? 'Freiwillig. Mit einer zufälligen Kennung zählen wir Starts, Runden, Spielzeit, Installationen, Fehler, Teilen und Besuche über Challenge-Links. Jederzeit abschaltbar.' : 'Optional. A random ID helps us count starts, runs, play time, installs, errors, shares and visits from challenge links. Turn this off at any time.';
+    $('setStats').textContent = enabled ? L().on : L().off;
+    $('setStats').classList.toggle('on', enabled);
+    $('setStats').setAttribute('aria-pressed', String(enabled));
     $('setClose').textContent = L().close;
   }
   function renderSkins() {
@@ -1354,7 +1516,7 @@
     $('btnDaily').textContent = l.daily;
     $('btnWeekly').textContent = l.weekly;
     $('btnTutorial').textContent = l.tutorial;
-    $('btnFree').textContent = l.free;
+    $('btnFree').textContent = l.free; $('btnC60').textContent = l.c60; $('btnBoard').textContent = l.boardBtn;
     $('nameLabel').textContent = l.nameLabel;
     nameInput.placeholder = l.namePh;
     $('hintText').innerHTML = l.hint;
@@ -1425,8 +1587,9 @@
       box.appendChild(card);
     }
   }
-  function openShop() { state = 'panel'; show(menu, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); show($('shopPanel'), true); renderShop(); }
+  function openShop() { if (!IAP_AVAILABLE) return; state = 'panel'; show(menu, false); show($('settings'), false); show($('skinsPanel'), false); show($('achPanel'), false); show($('shopPanel'), true); renderShop(); }
   async function buyProduct(id) {
+    if (!IAP_AVAILABLE) return;
     const p = SHOP.find(x => x.id === id); if (!p || owns(id)) return;
     const realPlugin = NATIVE && window.Capacitor.Plugins && (window.Capacitor.Plugins.CdvPurchase || window.Capacitor.Plugins.StoreKit);
     if (!IAP_TEST && !realPlugin) { toast(L().shopUnavailable); return; }
@@ -1464,7 +1627,7 @@
   const isStandalone = () => { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; } catch (_) { return false; } };
   const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let deferredInstall = null;
-  function updateInstallBtn() { show($('btnInstall'), !PORTAL && !NATIVE && !isStandalone() && (!!deferredInstall || isIOS())); $('btnInstall').title = L().install; }
+  function updateInstallBtn() { show($('btnInstall'), location.hostname === 'ringflucht.muray-d.de' && !PORTAL && !NATIVE && !isStandalone() && (!!deferredInstall || isIOS())); $('btnInstall').title = L().install; }
   function openInstall() {
     $('installTitle').textContent = L().installTitle;
     $('installText').innerHTML = L().installHow + '<br><br>' + (isIOS() ? L().installIOS : L().installAndroid) + (deferredInstall ? '' : '<br><br>' + L().installDone);
@@ -1505,7 +1668,7 @@
       if (SB) { try { SB.setOverlaysWebView({ overlay: true }); SB.setStyle({ style: 'DARK' }); } catch (_) {} }
     } catch (_) {}
   }
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !PORTAL && !NATIVE) {
+  if ('serviceWorker' in navigator && ['ringflucht.muray-d.de', 'localhost', '127.0.0.1'].includes(location.hostname) && !PORTAL && !NATIVE) {
     let reloadingForUpdate = false;
     const offerUpdate = () => { const b = $('upd'); b.textContent = L().updateReady; b.classList.add('on'); b.onclick = () => { reloadingForUpdate = true; navigator.serviceWorker.getRegistration().then(r => { if (r && r.waiting) r.waiting.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); }).catch(() => location.reload()); }; };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloadingForUpdate) location.reload(); });
@@ -1543,6 +1706,7 @@
   applyLanguage();
   renderAchCount();
   track('view');
+  if (friendScore != null) track('ref');
   loadBoard();
   requestAnimationFrame(frame);
   if (PORTAL && PORTAL.loadingDone) { try { PORTAL.loadingDone(); } catch (_) {} }
